@@ -7,7 +7,7 @@ the child process. The surrogate is never printed, never written to a
 file, and never appears in any log. The real key is swapped in by the
 egress proxy on approved requests to openrouter.ai only.
 
-Usage: python3 scripts/run-live.py spike|spike2|game
+Usage: python3 scripts/run-live.py spike|spike2|spike3|game
 """
 import os
 import subprocess
@@ -20,8 +20,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def main() -> int:
-    if len(sys.argv) != 2 or sys.argv[1] not in ("spike", "spike2", "game"):
-        print("Usage: python3 scripts/run-live.py spike|spike2|game", file=sys.stderr)
+    if len(sys.argv) != 2 or sys.argv[1] not in ("spike", "spike2", "spike3", "game"):
+        print("Usage: python3 scripts/run-live.py spike|spike2|spike3|game", file=sys.stderr)
         return 2
     mode = sys.argv[1]
 

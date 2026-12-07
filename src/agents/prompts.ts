@@ -117,12 +117,43 @@ export function buildDebatePrompt(
   );
 }
 
-/** Day vote: vote one living player out, or abstain. */
+/** Last few public messages, most recent last, each cut to 200 chars.
+ *  The vote prompt used to carry the full debate transcript. That cost
+ *  input tokens on every vote call and did not help the decision: the
+ *  seat's private history already holds its own debate turns, and the
+ *  vote is usually driven by the final accusations, which are recent.
+ *  The STATE block above still carries everything the engine needs to
+ *  vote: living seats, revealed roles, and the Seer's own checks. */
+const VOTE_RECENT_MESSAGES = 3;
+const VOTE_MESSAGE_CHARS = 200;
+
+function formatRecentMessages(view: SeatView, messages: ChatMessage[]): string {
+  const visible = visibleMessages(view, messages).slice(-VOTE_RECENT_MESSAGES);
+  if (visible.length === 0) return 'No messages yet.';
+  return visible
+    .map((m) => {
+      const text = m.text.length > VOTE_MESSAGE_CHARS ? `${m.text.slice(0, VOTE_MESSAGE_CHARS)}...` : m.text;
+      return `[Round ${m.round}] Seat ${m.senderId}: ${text}`;
+    })
+    .join('\n');
+}
+
+/** Day vote: vote one living player out, or abstain. Kept terse on
+ *  purpose: this is a single-tool decision, and games 001 and 002
+ *  showed DeepSeek burning a full 4096-token call on reasoning before
+ *  emitting a tool call. The prompt carries the STATE block and only
+ *  the last 3 public messages, and tells the model to call the tool
+ *  now with no explanation. That instruction cannot force a reasoning
+ *  model to reason less (reasoning tokens are counted even when they
+ *  never reach the text), but it removes the invitation to argue the
+ *  case in text, and the 1024-token cap in agent.ts bounds the waste
+ *  when the model reasons anyway. */
 export function buildVotePrompt(view: SeatView, publicMessages: ChatMessage[]): string {
   return (
     `${buildStateBlock(view)}\n\n` +
-    `It is time to vote. Vote to eliminate one living player with vote_player, or abstain with target_id null. ` +
-    `Plurality wins; a tie means no elimination today. You must vote: silence is not an abstain.\n\n` +
-    `PUBLIC DEBATE SO FAR\n${formatMessages(view, publicMessages)}`
+    `Vote now. Call vote_player once: target_id is a living seat id, or null to abstain. ` +
+    `Plurality wins; a tie means no elimination. Silence is not an abstain.\n` +
+    `Do not explain, do not reason in text. Call the tool now.\n\n` +
+    `LAST ${VOTE_RECENT_MESSAGES} PUBLIC MESSAGES\n${formatRecentMessages(view, publicMessages)}`
   );
 }

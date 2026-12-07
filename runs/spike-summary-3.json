@@ -1,0 +1,35 @@
+{
+  "mode": "spike",
+  "passed": true,
+  "model": "deepseek/deepseek-v4.1-flash",
+  "calls": 2,
+  "inputTokens": 1303,
+  "outputTokens": 534,
+  "costUsd": 0.0002825841,
+  "isolationChecksPassed": true,
+  "durationMs": 3923,
+  "fuseLimitUsd": 0.5,
+  "spentUsd": 0.0002825841,
+  "voteDiagnostic": {
+    "step": "vote_player",
+    "round": 1,
+    "seatId": 1,
+    "attempt": 0,
+    "model": "DeepSeek V4.1 Flash",
+    "outcome": "success",
+    "textPreview": "",
+    "toolCalls": [
+      {
+        "name": "vote_player",
+        "arguments": {
+          "target_id": 2
+        }
+      }
+    ],
+    "finishReason": "tool_calls",
+    "inputTokens": 582,
+    "outputTokens": 174,
+    "costUsd": 0.000096257
+  },
+  "at": "2026-12-07T05:00:43.865Z"
+}

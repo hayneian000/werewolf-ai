@@ -1,4 +1,4 @@
-export { WerewolfAgent, MissingApiKeyError, DEFAULT_HISTORY_WINDOW_TURNS, type AgentOptions, type ActResult } from './agent.js';
+export { WerewolfAgent, MissingApiKeyError, DEFAULT_HISTORY_WINDOW_TURNS, DECISION_MAX_TOKENS, type AgentOptions, type ActResult } from './agent.js';
 export {
   DebateLedger,
   DEBATE_BUDGET_PER_DAY,

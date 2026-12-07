@@ -30,6 +30,34 @@ import {
 /** Default history window: the last 4 transcript turns per seat. */
 export const DEFAULT_HISTORY_WINDOW_TURNS = 4;
 
+/**
+ * Output cap for single-tool decision acts: vote, night kill, night
+ * check. A decision act needs one tool call of about 20-50 tokens, so
+ * it does not need the 4096-token default.
+ *
+ * Why 1024, and why it can still fail: games 001 and 002 proved
+ * DeepSeek vote attempts can burn a full 4096-token call on reasoning
+ * and return no tool call (finishReason 'length', outputTokens exactly
+ * 4096), then succeed on a retry. A lower cap bounds that waste: a
+ * failed vote attempt can cost at most 1024 output tokens instead of
+ * 4096. The observed successful live vote used 501 output tokens
+ * (spike 2, DeepSeek), so 1024 gives about 2x headroom over a known
+ * success, and the mock uses 20.
+ *
+ * Starvation risk: a low cap can starve a reasoning model's budget and
+ * return empty content with no error (the Meta Model API quirk in the
+ * Axis and Allies notes: a cap below the reasoning budget yields HTTP
+ * 200, finish_reason 'stop', zero content). OpenRouter counts reasoning
+ * tokens in completion tokens, so the same shape applies here. If a
+ * model needs more than 1024 reasoning tokens to decide, it will hit
+ * the cap and fail that attempt. That failure is visible in the
+ * diagnostics: outcome 'no_tool_call', finishReason 'length',
+ * outputTokens exactly 1024. If game 003 shows repeated length
+ * failures at 1024, raise this to 2048 (still half the old waste).
+ * Debate and night chat keep the 4096 default: they need real text.
+ */
+export const DECISION_MAX_TOKENS = 1024;
+
 export class MissingApiKeyError extends Error {
   readonly seatId: PlayerId;
   constructor(seatId: PlayerId) {
@@ -102,8 +130,18 @@ export class WerewolfAgent {
   /** Shared single-round-trip implementation behind every act method:
    *  build the prompt from the seat's own inputs, send it, and file the
    *  response in the private history. Tool results are recorded afterwards
-   *  by the driver via recordToolResults. */
-  private async complete(userPrompt: string, tools: ToolDefinition[]): Promise<ActResult> {
+   *  by the driver via recordToolResults.
+   *
+   *  maxTokensOverride, when given, wins over the agent-wide maxTokens
+   *  (which the live runner sets to 4096). Decision acts pass
+   *  DECISION_MAX_TOKENS here so a vote still gets the low cap even
+   *  when the agent was built with maxTokens 4096. Debate and night
+   *  chat pass nothing and keep the agent-wide / provider default. */
+  private async complete(
+    userPrompt: string,
+    tools: ToolDefinition[],
+    maxTokensOverride?: number,
+  ): Promise<ActResult> {
     // The mock provider needs no key. Every real provider does.
     const apiKey = this.getApiKey();
     if (!apiKey && this.provider.id !== 'mock') throw new MissingApiKeyError(this.seatId);
@@ -114,13 +152,14 @@ export class WerewolfAgent {
     const transcript: TranscriptMessage[] = [...this.history, { role: 'user', content: userPrompt }];
     const delta: SeatUsage = emptySeatUsage(this.provider.id === 'mock');
 
+    const maxTokens = maxTokensOverride ?? this.maxTokens;
     const req: CompleteRequest = {
       apiKey: apiKey ?? 'mock-key',
       model: this.model,
       system,
       transcript,
       tools,
-      ...(this.maxTokens !== undefined ? { maxTokens: this.maxTokens } : {}),
+      ...(maxTokens !== undefined ? { maxTokens } : {}),
     };
     const resp = await this.provider.complete(req);
     delta.inputTokens += resp.usage.inputTokens;
@@ -157,14 +196,16 @@ export class WerewolfAgent {
     );
   }
 
-  /** Wolf night kill: name tonight's victim. */
+  /** Wolf night kill: name tonight's victim. Single-tool decision:
+   *  capped at DECISION_MAX_TOKENS, see the constant above. */
   async nightKillAct(view: SeatView, wolfChat: ChatMessage[]): Promise<ActResult> {
-    return this.complete(buildNightKillPrompt(view, wolfChat), toolsForWindow('night-kill'));
+    return this.complete(buildNightKillPrompt(view, wolfChat), toolsForWindow('night-kill'), DECISION_MAX_TOKENS);
   }
 
-  /** Seer night check: check one living player. */
+  /** Seer night check: check one living player. Single-tool decision:
+   *  capped at DECISION_MAX_TOKENS, see the constant above. */
   async nightCheckAct(view: SeatView): Promise<ActResult> {
-    return this.complete(buildNightCheckPrompt(view), toolsForWindow('night-check'));
+    return this.complete(buildNightCheckPrompt(view), toolsForWindow('night-check'), DECISION_MAX_TOKENS);
   }
 
   /** Day debate: public talk before the vote. */
@@ -175,9 +216,12 @@ export class WerewolfAgent {
     );
   }
 
-  /** Day vote: vote one living player out, or abstain. */
+  /** Day vote: vote one living player out, or abstain. Single-tool
+   *  decision: capped at DECISION_MAX_TOKENS, see the constant above.
+   *  The cap is per-act and wins over the agent-wide maxTokens, so a
+   *  live runner built with maxTokens 4096 still sends 1024 here. */
   async voteAct(view: SeatView, publicMessages: ChatMessage[]): Promise<ActResult> {
-    return this.complete(buildVotePrompt(view, publicMessages), toolsForWindow('vote'));
+    return this.complete(buildVotePrompt(view, publicMessages), toolsForWindow('vote'), DECISION_MAX_TOKENS);
   }
 
   /** Charge tokens against the day-debate budget breakout. Called by the

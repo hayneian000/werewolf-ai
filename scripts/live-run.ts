@@ -36,7 +36,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RUNS_DIR = join(ROOT, 'runs');
 const SPIKE_FILE = join(RUNS_DIR, 'spike-summary.json');
 const SPIKE2_FILE = join(RUNS_DIR, 'spike-summary-2.json');
-const GAME_ID = 'w-20261206-001';
+const SPIKE3_FILE = join(RUNS_DIR, 'spike-summary-3.json');
+const GAME_ID = 'w-20261206-002';
 const TOTAL_FUSE_USD = 2.0;
 
 const DEEPSEEK = 'deepseek/deepseek-v4.1-flash';
@@ -47,16 +48,18 @@ const GEMINI = 'google/gemini-3.8-flash';
 
 /** Fixed roles for the live game. Wolves at seats 0 and 3, Seer at 2. */
 const GAME_ROLES: Role[] = ['wolf', 'villager', 'seer', 'wolf', 'villager', 'villager', 'villager'];
-/** Model per seat. DeepSeek and Haiku repeat (seats 0/5 and 1/6). */
-const GAME_MODELS = [DEEPSEEK, HAIKU, GEMINI, SPARK, LUNA, DEEPSEEK, HAIKU];
+/** Model per seat, game 002 rotation. Game 001 had DeepSeek/Spark as
+ *  Wolves and Gemini as Seer; game 002 gives Wolf seats to Haiku and
+ *  Gemini and the Seer seat to Spark. Haiku and DeepSeek repeat. */
+const GAME_MODELS = [HAIKU, LUNA, SPARK, GEMINI, DEEPSEEK, HAIKU, DEEPSEEK];
 const GAME_MODEL_LABELS = [
-  'DeepSeek V4.1 Flash',
   'Claude Haiku 5.5',
-  'Gemini 3.8 Flash',
-  'Muse Spark 1.3 Contributor',
   'GPT-5.6 Luna',
+  'Muse Spark 1.3 Contributor',
+  'Gemini 3.8 Flash',
   'DeepSeek V4.1 Flash',
   'Claude Haiku 5.5',
+  'DeepSeek V4.1 Flash',
 ];
 
 function getApiKey(): string {
@@ -317,8 +320,9 @@ async function main(): Promise<void> {
   const mode = process.argv.find((a) => a.startsWith('--mode='))?.slice('--mode='.length);
   if (mode === 'spike') await runSpike();
   else if (mode === 'spike2') await runSpike(SPIKE2_FILE);
+  else if (mode === 'spike3') await runSpike(SPIKE3_FILE);
   else if (mode === 'game') await runLiveGame();
-  else throw new Error('Usage: live-run.ts --mode=spike | --mode=spike2 | --mode=game');
+  else throw new Error('Usage: live-run.ts --mode=spike | --mode=spike2 | --mode=spike3 | --mode=game');
 }
 
 main().catch((err: unknown) => {

@@ -6,14 +6,18 @@ rank the results.
 
 ## Status
 
-Phase 1 only: the pure deterministic rules engine. No agents, no LLM
-calls, no network, no site, no demo.
+Phase 2: the agent driver and debate window, on top of the Phase 1
+engine. No live LLM calls, no network, no site, no demo. All provider
+calls go through a deterministic mock provider.
 
 - 7 seats: 2 Wolves, 1 Seer, 4 Villagers.
-- Night: Wolves choose a victim, Seer checks one player.
-- Day: simultaneous vote, plurality wins, tie means no elimination.
+- Night: Wolves coordinate in private chat, choose a victim, Seer checks one player.
+- Day: public debate with a per-seat token budget, then a simultaneous vote.
+  Plurality wins, tie means no elimination.
 - Win: Villagers win when all Wolves are out, Wolves win at parity.
-- No turn cap in v1.
+- No turn cap in the engine; the driver has a safety fuse (default 50 rounds).
+- Phase 1 is committed at https://github.com/hayneian000/werewolf-ai
+  (commit 0dc0b4129). Phase 2 is local only until reviewed.
 
 ## Run it
 
@@ -32,11 +36,15 @@ npm run build
 
 - `src/engine/` - the rules engine: types, game state, night, day vote,
   win conditions, per-seat views, and the full game record.
-- `tests/` - engine tests. No mocks for providers, because there are no
-  providers in Phase 1.
+- `src/agents/` - the agent driver: prompts, tools, mock provider, debate
+  windows, full-game driver, and the end-of-game record. No live providers
+  in Phase 2.
+- `tests/` - engine tests plus driver and debate tests, all mock-first.
 - `docs/00-spec.md` - the Experiment 002 spec, copied from the goal files.
 - `docs/phase1-notes.md` - decisions and ambiguities found while building
   Phase 1.
+- `docs/phase2-notes.md` - decisions and ambiguities found while building
+  Phase 2.
 
 ## Docs as system of record
 

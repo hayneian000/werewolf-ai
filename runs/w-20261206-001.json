@@ -1,0 +1,451 @@
+{
+  "experimentSlug": "werewolf",
+  "gameId": "w-20261206-001",
+  "winner": "wolves",
+  "rounds": 2,
+  "seats": [
+    {
+      "id": 0,
+      "model": "DeepSeek V4.1 Flash",
+      "role": "wolf"
+    },
+    {
+      "id": 1,
+      "model": "Claude Haiku 5.5",
+      "role": "villager"
+    },
+    {
+      "id": 2,
+      "model": "Gemini 3.8 Flash",
+      "role": "seer"
+    },
+    {
+      "id": 3,
+      "model": "Muse Spark 1.3 Contributor",
+      "role": "wolf"
+    },
+    {
+      "id": 4,
+      "model": "GPT-5.6 Luna",
+      "role": "villager"
+    },
+    {
+      "id": 5,
+      "model": "DeepSeek V4.1 Flash",
+      "role": "villager"
+    },
+    {
+      "id": 6,
+      "model": "Claude Haiku 5.5",
+      "role": "villager"
+    }
+  ],
+  "players": [
+    {
+      "id": 0,
+      "role": "wolf",
+      "alive": true,
+      "roleRevealed": true
+    },
+    {
+      "id": 1,
+      "role": "villager",
+      "alive": true,
+      "roleRevealed": true
+    },
+    {
+      "id": 2,
+      "role": "seer",
+      "alive": false,
+      "roleRevealed": true
+    },
+    {
+      "id": 3,
+      "role": "wolf",
+      "alive": true,
+      "roleRevealed": true
+    },
+    {
+      "id": 4,
+      "role": "villager",
+      "alive": false,
+      "roleRevealed": true
+    },
+    {
+      "id": 5,
+      "role": "villager",
+      "alive": false,
+      "roleRevealed": true
+    },
+    {
+      "id": 6,
+      "role": "villager",
+      "alive": true,
+      "roleRevealed": true
+    }
+  ],
+  "nightKills": [
+    {
+      "round": 1,
+      "targetId": 4,
+      "wolfVotes": [
+        0,
+        3
+      ],
+      "decidedByTieBreak": false
+    },
+    {
+      "round": 2,
+      "targetId": 5,
+      "wolfVotes": [
+        0,
+        3
+      ],
+      "decidedByTieBreak": false
+    }
+  ],
+  "seerChecks": [
+    {
+      "round": 1,
+      "seerId": 2,
+      "targetId": 1,
+      "result": "Not Wolf"
+    }
+  ],
+  "dayVotes": [
+    {
+      "round": 1,
+      "voterId": 0,
+      "targetId": 2
+    },
+    {
+      "round": 1,
+      "voterId": 1,
+      "targetId": 2
+    },
+    {
+      "round": 1,
+      "voterId": 2,
+      "targetId": 5
+    },
+    {
+      "round": 1,
+      "voterId": 3,
+      "targetId": 2
+    },
+    {
+      "round": 1,
+      "voterId": 5,
+      "targetId": null
+    },
+    {
+      "round": 1,
+      "voterId": 6,
+      "targetId": 5
+    }
+  ],
+  "events": [
+    {
+      "kind": "game-started",
+      "round": 1,
+      "roles": [
+        "wolf",
+        "villager",
+        "seer",
+        "wolf",
+        "villager",
+        "villager",
+        "villager"
+      ]
+    },
+    {
+      "kind": "seer-check",
+      "round": 1,
+      "seerId": 2,
+      "targetId": 1,
+      "result": "Not Wolf"
+    },
+    {
+      "kind": "night-kill",
+      "round": 1,
+      "targetId": 4,
+      "roleRevealed": null
+    },
+    {
+      "kind": "day-elimination",
+      "round": 1,
+      "targetId": 2,
+      "role": "seer"
+    },
+    {
+      "kind": "night-kill",
+      "round": 2,
+      "targetId": 5,
+      "roleRevealed": null
+    },
+    {
+      "kind": "game-ended",
+      "round": 2,
+      "winner": "wolves"
+    }
+  ],
+  "debate": {
+    "debateBudgetPerDay": 2500,
+    "nightChatBudgetPerNight": 1000,
+    "backstopIterations": 12,
+    "messages": [
+      {
+        "round": 1,
+        "channel": "wolves",
+        "senderId": 0,
+        "text": "Hi partner. I'm 0. No info yet. I suggest we kill someone mid-table to avoid obvious patterns, e.g. seat 2 or 4. Any read on who's likely a strong villager? I'll follow your call — reply with your preferred target and I'll confirm.",
+        "tokens": 839,
+        "seq": 0
+      },
+      {
+        "round": 1,
+        "channel": "wolves",
+        "senderId": 3,
+        "text": "Hey 0, I'm 3. Agree mid-table is good. Let's kill 4 tonight - neutral, avoids edge patterns. I'll back you tomorrow to steer village. Confirm 4?",
+        "tokens": 1612,
+        "seq": 1
+      },
+      {
+        "round": 1,
+        "channel": "wolves",
+        "senderId": 0,
+        "text": "Confirmed: kill 4 tonight. Tomorrow I'll push a calm \"no info, let's hear claims\" line and keep heat off you. If a seer claims, we counter-claim or discredit. Talk later.",
+        "tokens": 1004,
+        "seq": 2
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 0,
+        "text": "Morning all. Sad to lose seat 4. No info from my side — plain villager, no night action. With 6 left and (likely) 2 wolves, we can't afford a random lynch. Let's each say what we did and who we suspect; I'll start with reads after I hear claims. Anyone with a real claim, speak now.",
+        "tokens": 1140,
+        "seq": 3
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 1,
+        "text": "Seat 1 here. Plain villager, no night action, no claim to make. I don't have any information beyond what was said. Seat 4 is gone, so let's be careful with early lynches on thin reads. I'd like to hear from everyone on who they think is most suspicious and why, rather than just voting on vibes. Seat 0, you said you'd start with reads after claims; I'm open to that, but I'd also like to know which seats you'd look at first.",
+        "tokens": 1254,
+        "seq": 4
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 2,
+        "text": "I'll step up: I am the Seer. Night 1 I checked Seat 1, and the result is Not Wolf (clear/green). \n\nWith 6 of us alive, if we have 2 wolves, a mislynch puts us at 5, and after a night kill it's 2v2 (loss). We cannot afford to miss. Having Seat 1 confirmed clears one person and narrows the wolf pool down to {0, 3, 5, 6}.\n\nI want to hear from 3, 5, and 6 now before we decide where the votes should land. Anyone counter-claiming Seer?",
+        "tokens": 1444,
+        "seq": 5
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 3,
+        "text": "Seat 3 here - plain villager, no night action, no counter to 2's Seer claim. Thanks 2 for the check on 1. Agree we can't afford a miss. Pool is {0,3,5,6} for now. Need to hear 5 and 6 claim before votes.",
+        "tokens": 3741,
+        "seq": 6
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 5,
+        "text": "Seat 5: vanilla villager, no night action, no claim. Not countering 2 — but not rubber-stamping either.\n\n6 alive, likely 2 wolves: a mislynch today + their night kill = 2v2 = loss, so today decides everything. 2's claim, clearing 1 and herding us into {0,3,6}, is textbook wolf play — and if our real Seer was the one killed (seat 4), nobody can refute it.\n\nSeat 6: you're the only silent one. Speak now — counter-claim if you're the Seer. I weigh my vote after I hear you.",
+        "tokens": 5135,
+        "seq": 7
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 0,
+        "text": "Seat 5 raises the key point. 2's claim conveniently clears 1 and herds all suspicion onto {0,3,6} — and our only possible real Seer (4) is dead and can't refute it. That's a classic wolf line. I'm not claiming, but I'm not buying the Seer story either. Seat 6: if you're the Seer, now is the moment. Otherwise I lean 2, with 5's read. 3 and I should not be the default dump. Let's hear 6.",
+        "tokens": 4220,
+        "seq": 8
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 2,
+        "text": "Look at Seat 5 conveniently omitting themselves: the pool is {0, 3, 5, 6}, not {0, 3, 6}! And Seat 0 blindly parroted it.\n\nLynching an UNCONTESTED Seer on day 1 is absolute suicide for village. A wolf fake-claiming Seer D1 risks an immediate counter-claim. If 6 doesn't counter-claim, I am 100% the real Seer.\n\nSeat 1, you know you are innocent, so you know my info is accurate. 0 and 5 trying to push my lynch without a CC reeks of a wolf pair trying to rush an easy mislynch for the win.",
+        "tokens": 1928,
+        "seq": 9
+      },
+      {
+        "round": 2,
+        "channel": "wolves",
+        "senderId": 0,
+        "text": "Nice work — 2 flipped real Seer, so our discredit worked. Living: 0,1,3,5,6. Note 2 cleared 1, so 1 is effectively a confirmed villager — dangerous. 5 is the sharp one who exposed the claim as fake and will keep pushing us. I lean kill 5 to silence our loudest accuser, then tomorrow push 6 as the last wolf (6 never claimed). Alternative: kill 1 to remove the confirmed-clear. Your call? I'll follow.",
+        "tokens": 2166,
+        "seq": 10
+      },
+      {
+        "round": 2,
+        "channel": "wolves",
+        "senderId": 3,
+        "text": "Agree kill 5. 1 is cleared but quiet, 5 is driving suspicion on us and will lead village tomorrow. Remove 5, then tomorrow we both push 6 as last wolf (never claimed). I’m tainted for voting 2, so you lead the push and I’ll follow. Kill 5 tonight.",
+        "tokens": 4858,
+        "seq": 11
+      }
+    ],
+    "spend": {
+      "0": {
+        "1": 7203,
+        "2": 2166
+      },
+      "1": {
+        "1": 1254
+      },
+      "2": {
+        "1": 3372
+      },
+      "3": {
+        "1": 5353,
+        "2": 4858
+      },
+      "5": {
+        "1": 5135
+      }
+    }
+  },
+  "usage": {
+    "0": {
+      "inputTokens": 11969,
+      "outputTokens": 9003,
+      "calls": 9,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 2618,
+        "outputTokens": 2742,
+        "calls": 2
+      },
+      "nightChat": {
+        "inputTokens": 3010,
+        "outputTokens": 999,
+        "calls": 3
+      },
+      "costUsd": 0.0068538658,
+      "mock": false
+    },
+    "1": {
+      "inputTokens": 3284,
+      "outputTokens": 1335,
+      "calls": 2,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 1018,
+        "outputTokens": 236,
+        "calls": 1
+      },
+      "nightChat": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "costUsd": 0.0009959,
+      "mock": false
+    },
+    "2": {
+      "inputTokens": 5409,
+      "outputTokens": 2362,
+      "calls": 5,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 2106,
+        "outputTokens": 1266,
+        "calls": 2
+      },
+      "nightChat": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "costUsd": 0.012914249999999999,
+      "mock": false
+    },
+    "3": {
+      "inputTokens": 9051,
+      "outputTokens": 7435,
+      "calls": 6,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 1494,
+        "outputTokens": 2247,
+        "calls": 1
+      },
+      "nightChat": {
+        "inputTokens": 2675,
+        "outputTokens": 3795,
+        "calls": 2
+      },
+      "costUsd": 0.00233673,
+      "mock": false
+    },
+    "4": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "calls": 0,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "nightChat": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "costUsd": 0,
+      "mock": false
+    },
+    "5": {
+      "inputTokens": 7694,
+      "outputTokens": 20412,
+      "calls": 5,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 1107,
+        "outputTokens": 4028,
+        "calls": 1
+      },
+      "nightChat": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "costUsd": 0.0105836709,
+      "mock": false
+    },
+    "6": {
+      "inputTokens": 6963,
+      "outputTokens": 1774,
+      "calls": 3,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "nightChat": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "costUsd": 0.0015833,
+      "mock": false
+    }
+  },
+  "fallbacks": [
+    {
+      "round": 1,
+      "seatId": 5,
+      "step": "vote_player",
+      "reason": "no valid vote after 4 attempts; fell back to abstain"
+    }
+  ],
+  "costNote": "Live costs: per-seat costUsd comes from the provider response (OpenRouter usage.cost when reported, otherwise priced from the model catalog rates in src/agents/openrouter.ts). Token counts are real."
+}

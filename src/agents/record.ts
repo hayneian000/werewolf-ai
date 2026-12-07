@@ -11,7 +11,7 @@
 // until then the record says so in plain text.
 
 import type { WerewolfGame } from '../engine/index.js';
-import type { ChatMessage, SeatUsage } from './types.js';
+import type { AttemptDiagnostic, ChatMessage, SeatUsage } from './types.js';
 import type { DebateLedger } from './debate.js';
 import type { DriverSeat } from './driver.js';
 
@@ -22,6 +22,10 @@ export interface FallbackRecord {
   seatId: number;
   step: string;
   reason: string;
+  /** Per-attempt diagnostics for the failed attempts that led here.
+   *  Added after game w-20261206-001 seat 5, whose 4 failed votes had
+   *  no diagnostics at all. */
+  diagnostics?: AttemptDiagnostic[];
 }
 
 export interface FullGameRecord {
@@ -44,6 +48,11 @@ export interface FullGameRecord {
   };
   usage: Record<number, SeatUsage>;
   fallbacks: FallbackRecord[];
+  /** Every failed attempt diagnostic in the game: votes, kills, checks,
+   *  and debate turns that produced no valid tool call. Successful
+   *  attempts are not listed here; their outcome is in the game record
+   *  itself (votes, kills, checks, messages). */
+  attemptDiagnostics: AttemptDiagnostic[];
   /** Plain-text cost note, so nobody mistakes mock numbers for real spend. */
   costNote: string;
 }
@@ -52,12 +61,18 @@ export const MOCK_COST_NOTE =
   'All costs are mock: 0 USD. Token counts are simulated (100 input / 20 output tokens per mock provider call). ' +
   'Real provider costs replace these numbers when a live provider is wired in.';
 
+export const LIVE_COST_NOTE =
+  'Live costs: per-seat costUsd comes from the provider response (OpenRouter usage.cost when reported, ' +
+  'otherwise priced from the model catalog rates in src/agents/openrouter.ts). Token counts are real.';
+
 export function buildGameRecord(
   game: WerewolfGame,
   ledger: DebateLedger,
   seats: DriverSeat[],
   usage: Record<number, SeatUsage>,
   fallbacks: FallbackRecord[],
+  costNote: string = MOCK_COST_NOTE,
+  attemptDiagnostics: AttemptDiagnostic[] = [],
 ): FullGameRecord {
   const engineRecord = game.record();
   return {
@@ -84,6 +99,7 @@ export function buildGameRecord(
     },
     usage: JSON.parse(JSON.stringify(usage)) as Record<number, SeatUsage>,
     fallbacks: fallbacks.map((f) => ({ ...f })),
-    costNote: MOCK_COST_NOTE,
+    attemptDiagnostics: [...attemptDiagnostics, ...ledger.diagnostics].map((d) => ({ ...d })),
+    costNote,
   };
 }

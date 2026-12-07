@@ -58,6 +58,10 @@ export interface AgentOptions {
 export interface ActResult {
   toolCalls: ToolCall[];
   text: string;
+  /** Provider finish reason for THIS act call, e.g. 'tool_calls', 'stop',
+   *  or 'length' when the output cap was hit before a tool call. This is
+   *  the field that would have diagnosed game w-20261206-001 seat 5. */
+  stopReason: string;
   /** Token usage consumed by THIS act call (the accumulated total is on `usage`). */
   usage: SeatUsage;
 }
@@ -122,6 +126,10 @@ export class WerewolfAgent {
     delta.inputTokens += resp.usage.inputTokens;
     delta.outputTokens += resp.usage.outputTokens;
     delta.calls += 1;
+    // Cost accounting: live providers report costUsd per round-trip
+    // (OpenRouter returns it in usage.cost). Mock providers report none,
+    // so the total stays 0 and the record stays labelled mock.
+    delta.costUsd += resp.costUsd ?? 0;
 
     const assistantMsg: TranscriptMessage = { role: 'assistant', content: resp.text };
     if (resp.toolCalls.length > 0) assistantMsg.toolCalls = resp.toolCalls;
@@ -131,8 +139,14 @@ export class WerewolfAgent {
     this.totalUsage.inputTokens += delta.inputTokens;
     this.totalUsage.outputTokens += delta.outputTokens;
     this.totalUsage.calls += delta.calls;
+    this.totalUsage.costUsd += delta.costUsd;
 
-    return { toolCalls: resp.toolCalls, text: resp.text, usage: { ...delta } };
+    return { toolCalls: resp.toolCalls, text: resp.text, stopReason: resp.stopReason, usage: { ...delta } };
+  }
+
+  /** Model label for diagnostics, e.g. 'DeepSeek V4.1 Flash'. */
+  getModel(): string {
+    return this.model;
   }
 
   /** Wolf night chat: talk privately with the partner Wolf. */

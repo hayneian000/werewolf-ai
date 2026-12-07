@@ -13,7 +13,8 @@ import { WerewolfGame } from '../engine/index.js';
 import type { PlayerId } from '../engine/types.js';
 import type { WerewolfAgent } from './agent.js';
 import { validateMessageText, validateRecipients } from './tools.js';
-import type { ChatChannel, ChatMessage, ToolResultRecord } from './types.js';
+import { buildAttemptDiagnostic } from './types.js';
+import type { AttemptDiagnostic, ChatChannel, ChatMessage, ToolResultRecord } from './types.js';
 
 /** Debate token budget per AI seat per day. Tunable; recorded in the record. */
 export const DEBATE_BUDGET_PER_DAY = 2500;
@@ -37,6 +38,9 @@ export const DEBATE_MAX_STRIKES = 2;
 export class DebateLedger {
   readonly gameId: string;
   readonly messages: ChatMessage[] = [];
+  /** Diagnostics for turns that produced no accepted message and no end
+   *  signal: the silent-failure case, same as a failed vote. */
+  readonly diagnostics: AttemptDiagnostic[] = [];
   /** spend[seatId][round] = chat tokens charged to that seat that round. */
   readonly spend: Record<number, Record<number, number>> = {};
   /** Effective window constants for this game (set by the first window). */
@@ -53,6 +57,11 @@ export class DebateLedger {
     const rec: ChatMessage = { ...m, seq: this.seqCounter++ };
     this.messages.push(rec);
     return rec;
+  }
+
+  recordDiagnostic(d: AttemptDiagnostic): AttemptDiagnostic {
+    this.diagnostics.push(d);
+    return d;
   }
 
   recordSpend(seatId: number, round: number, tokens: number): void {
@@ -121,6 +130,7 @@ async function debateTurn(
   budgetRemaining: number,
   ledger: DebateLedger,
   events: DebateEvents,
+  attempt = 0,
 ): Promise<DebateTurnOutcome> {
   const view = game.seatView(seatId);
   const endName = channel === 'public' ? 'end_debate' : 'end_night_chat';
@@ -129,7 +139,7 @@ async function debateTurn(
     channel === 'public'
       ? await agent.debateAct(view, visible, budgetRemaining)
       : await agent.nightChatAct(view, visible, budgetRemaining);
-  const { toolCalls, usage } = result;
+  const { toolCalls, usage, text, stopReason } = result;
   const turnTokens = usage.inputTokens + usage.outputTokens;
   const results: ToolResultRecord[] = [];
   const sent: ChatMessage[] = [];
@@ -188,6 +198,33 @@ async function debateTurn(
   if (charged) {
     for (const m of sent) m.tokens = turnTokens;
   }
+  if (!charged) {
+    // Silent or rejected turn: diagnose it the same way as a failed vote,
+    // so a seat that keeps talking without ever sending a message is
+    // visible in the record instead of just burning strikes.
+    const rejected = results.find((r) => !r.ok);
+    ledger.recordDiagnostic(
+      buildAttemptDiagnostic({
+        step: channel === 'public' ? 'debate' : 'night-chat',
+        round: game.getRound(),
+        seatId,
+        attempt,
+        model: agent.getModel(),
+        expectedTool: 'send_message',
+        text,
+        toolCalls,
+        finishReason: stopReason,
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
+        ...(rejected
+          ? {
+              dispatchCode: rejected.summary.includes('[bad_args]') ? 'bad_args' : 'rejected',
+              dispatchError: rejected.summary,
+            }
+          : {}),
+      }),
+    );
+  }
   return { finished, charged, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens };
 }
 
@@ -245,7 +282,7 @@ export async function runDebateWindow(
           done.add(seatId); // budget exhausted: silent for the rest of the window
           continue;
         }
-        const turn = await debateTurn(game, seat.agent, seatId, channel, remaining, ledger, events);
+        const turn = await debateTurn(game, seat.agent, seatId, channel, remaining, ledger, events, iterations.get(seatId) ?? 0);
         if (turn.charged) {
           const t = turn.inputTokens + turn.outputTokens;
           spent.set(seatId, (spent.get(seatId) ?? 0) + t);

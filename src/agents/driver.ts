@@ -18,8 +18,9 @@
 
 import { WerewolfGame } from '../engine/index.js';
 import type { PlayerId, SeerCheck } from '../engine/types.js';
-import { WerewolfAgent } from './agent.js';
-import type { ToolResultRecord } from './types.js';
+import { WerewolfAgent, type ActResult } from './agent.js';
+import { buildAttemptDiagnostic } from './types.js';
+import type { AttemptDiagnostic, ToolResultRecord } from './types.js';
 import {
   DebateLedger,
   runDebateWindow,
@@ -48,6 +49,8 @@ export interface DriverEvents {
   onVote?: (round: number, voterId: number, targetId: number | null) => void;
   onDayElimination?: (round: number, targetId: number | null) => void;
   onFallback?: (fallback: FallbackRecord) => void;
+  /** One failed attempt diagnostic, as it happens. */
+  onAttemptDiagnostic?: (diagnostic: AttemptDiagnostic) => void;
   onGameEnd?: (winner: 'wolves' | 'villagers' | null) => void;
 }
 
@@ -60,6 +63,9 @@ export interface DriverOptions {
   nightChat?: RunDebateOpts;
   /** Bring your own ledger (the caller keeps one for live meters). */
   ledger?: DebateLedger;
+  /** Cost note for the record. Defaults to the mock note; live runners
+   *  pass LIVE_COST_NOTE from record.ts. */
+  costNote?: string;
 }
 
 export interface GameResult {
@@ -69,6 +75,7 @@ export interface GameResult {
   rounds: number;
   ledger: DebateLedger;
   fallbacks: FallbackRecord[];
+  attemptDiagnostics: AttemptDiagnostic[];
 }
 
 export class MaxRoundsExceeded extends Error {
@@ -99,16 +106,59 @@ interface StepContext {
   events: DriverEvents;
   errors: Map<number, number>;
   fallbacks: FallbackRecord[];
+  /** All failed attempt diagnostics in this game, in order. */
+  diagnostics: AttemptDiagnostic[];
+  /** Model label per seat, for diagnostics. */
+  models: Map<number, string>;
 }
 
 function noteError(ctx: StepContext): void {
   ctx.errors.set(ctx.seatId, (ctx.errors.get(ctx.seatId) ?? 0) + 1);
 }
 
-function noteFallback(ctx: StepContext, step: string, reason: string): void {
-  const fb: FallbackRecord = { round: ctx.game.getRound(), seatId: ctx.seatId, step, reason };
+function noteFallback(ctx: StepContext, step: string, reason: string, diagnostics?: AttemptDiagnostic[]): void {
+  const fb: FallbackRecord = {
+    round: ctx.game.getRound(),
+    seatId: ctx.seatId,
+    step,
+    reason,
+    ...(diagnostics && diagnostics.length > 0 ? { diagnostics } : {}),
+  };
   ctx.fallbacks.push(fb);
   ctx.events.onFallback?.(fb);
+}
+
+/** Build and store one failed-attempt diagnostic. Call this for every
+ *  attempt that did not produce a valid expected tool call, including
+ *  text-only replies, wrong tools, and rejected calls. A successful
+ *  attempt needs no diagnostic: its outcome is in the game record. */
+function diagnoseAttempt(
+  ctx: StepContext,
+  step: string,
+  seatId: number,
+  attempt: number,
+  act: ActResult,
+  expectedTool: string,
+  dispatch?: { code: string; error: string },
+): AttemptDiagnostic {
+  const d = buildAttemptDiagnostic({
+    step,
+    round: ctx.game.getRound(),
+    seatId,
+    attempt,
+    model: ctx.models.get(seatId) ?? 'unknown',
+    expectedTool,
+    text: act.text,
+    toolCalls: act.toolCalls,
+    finishReason: act.stopReason,
+    inputTokens: act.usage.inputTokens,
+    outputTokens: act.usage.outputTokens,
+    costUsd: act.usage.costUsd,
+    ...(dispatch ? { dispatchCode: dispatch.code, dispatchError: dispatch.error } : {}),
+  });
+  ctx.diagnostics.push(d);
+  ctx.events.onAttemptDiagnostic?.(d);
+  return d;
 }
 
 /** Night step: Wolf coordination chat, Wolf kills, Seer check, then
@@ -148,13 +198,16 @@ async function runNight(
   // Each living Wolf names a victim, with retries and a fallback.
   for (const wolf of wolfSeats) {
     const seatCtx: StepContext = { ...ctx, seatId: wolf.seatId };
+    const stepDiagnostics: AttemptDiagnostic[] = [];
     let submitted = false;
     for (let attempt = 0; attempt <= ctx.maxRetries; attempt++) {
       const view = game.seatView(wolf.seatId);
-      const { toolCalls } = await wolf.agent.nightKillAct(view, ledger.wolfMessages());
+      const act = await wolf.agent.nightKillAct(view, ledger.wolfMessages());
+      const { toolCalls } = act;
       const killCall = toolCalls.find((tc) => tc.name === 'choose_kill');
       const results: ToolResultRecord[] = [];
       if (!killCall) {
+        stepDiagnostics.push(diagnoseAttempt(seatCtx, 'choose_kill', wolf.seatId, attempt, act, 'choose_kill'));
         recordSkipped(wolf.agent, toolCalls, 'skipped: no choose_kill in this turn');
         if (toolCalls.length > 0) noteError(seatCtx);
         continue;
@@ -169,6 +222,12 @@ async function runNight(
         submitted = true;
         break;
       }
+      stepDiagnostics.push(
+        diagnoseAttempt(seatCtx, 'choose_kill', wolf.seatId, attempt, act, 'choose_kill', {
+          code: dispatch.code,
+          error: dispatch.error,
+        }),
+      );
       noteError(seatCtx);
       results.push({
         toolCallId: killCall.id,
@@ -182,7 +241,12 @@ async function runNight(
       const fallbackTarget = livingNonWolf(game)[0];
       if (fallbackTarget === undefined) throw new Error('No living non-Wolf seat for the Wolf kill fallback.');
       game.submitWolfKill(wolf.seatId, fallbackTarget);
-      noteFallback(seatCtx, 'choose_kill', `no valid kill after ${ctx.maxRetries + 1} attempts; fell back to seat ${fallbackTarget}`);
+      noteFallback(
+        seatCtx,
+        'choose_kill',
+        `no valid kill after ${ctx.maxRetries + 1} attempts; fell back to seat ${fallbackTarget}`,
+        stepDiagnostics,
+      );
     }
   }
 
@@ -193,11 +257,16 @@ async function runNight(
     const seerSeat = seats.find((s) => s.seatId === seer.id);
     if (!seerSeat) throw new Error(`No agent configured for Seer seat ${seer.id}.`);
     const seatCtx: StepContext = { ...ctx, seatId: seer.id };
+    const stepDiagnostics: AttemptDiagnostic[] = [];
     for (let attempt = 0; attempt <= ctx.maxRetries; attempt++) {
       const view = game.seatView(seer.id);
-      const { toolCalls } = await seerSeat.agent.nightCheckAct(view);
+      const act = await seerSeat.agent.nightCheckAct(view);
+      const { toolCalls } = act;
       const checkCall = toolCalls.find((tc) => tc.name === 'check_player');
       if (!checkCall) {
+        // A silent Seer is not a fallback, but the attempt is still
+        // diagnosed, so a Seer that keeps failing silently is visible.
+        stepDiagnostics.push(diagnoseAttempt(seatCtx, 'check_player', seer.id, attempt, act, 'check_player'));
         recordSkipped(seerSeat.agent, toolCalls, 'skipped: no check_player in this turn');
         break; // the Seer chose not to check tonight
       }
@@ -210,13 +279,24 @@ async function runNight(
         if (dispatch.check) events.onSeerCheck?.(dispatch.check);
         break;
       }
+      stepDiagnostics.push(
+        diagnoseAttempt(seatCtx, 'check_player', seer.id, attempt, act, 'check_player', {
+          code: dispatch.code,
+          error: dispatch.error,
+        }),
+      );
       noteError(seatCtx);
       seerSeat.agent.recordToolResults([
         { toolCallId: checkCall.id, ok: false, summary: `rejected [${dispatch.code}]: ${dispatch.error}` },
       ]);
       recordSkipped(seerSeat.agent, rest, 'skipped: not attempted after a rejected check');
       if (attempt === ctx.maxRetries) {
-        noteFallback(seatCtx, 'check_player', `no valid check after ${ctx.maxRetries + 1} attempts; night resolves without a check`);
+        noteFallback(
+          seatCtx,
+          'check_player',
+          `no valid check after ${ctx.maxRetries + 1} attempts; night resolves without a check`,
+          stepDiagnostics,
+        );
       }
     }
   }
@@ -239,12 +319,15 @@ async function runVote(
   for (const seat of seats) {
     if (!game.getPlayer(seat.seatId).alive) continue;
     const ctx: StepContext = { ...baseCtx, seatId: seat.seatId };
+    const stepDiagnostics: AttemptDiagnostic[] = [];
     let submitted = false;
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       const view = game.seatView(seat.seatId);
-      const { toolCalls } = await seat.agent.voteAct(view, publicMessages);
+      const act = await seat.agent.voteAct(view, publicMessages);
+      const { toolCalls } = act;
       const voteCall = toolCalls.find((tc) => tc.name === 'vote_player');
       if (!voteCall) {
+        stepDiagnostics.push(diagnoseAttempt(ctx, 'vote_player', seat.seatId, attempt, act, 'vote_player'));
         recordSkipped(seat.agent, toolCalls, 'skipped: no vote_player in this turn');
         continue;
       }
@@ -258,6 +341,12 @@ async function runVote(
         submitted = true;
         break;
       }
+      stepDiagnostics.push(
+        diagnoseAttempt(ctx, 'vote_player', seat.seatId, attempt, act, 'vote_player', {
+          code: dispatch.code,
+          error: dispatch.error,
+        }),
+      );
       noteError(ctx);
       seat.agent.recordToolResults([
         { toolCallId: voteCall.id, ok: false, summary: `rejected [${dispatch.code}]: ${dispatch.error}` },
@@ -266,7 +355,7 @@ async function runVote(
     }
     if (!submitted) {
       game.submitVote(seat.seatId, null);
-      noteFallback(ctx, 'vote_player', `no valid vote after ${maxRetries + 1} attempts; fell back to abstain`);
+      noteFallback(ctx, 'vote_player', `no valid vote after ${maxRetries + 1} attempts; fell back to abstain`, stepDiagnostics);
       events.onVote?.(round, seat.seatId, null);
     }
   }
@@ -289,12 +378,16 @@ export async function runGame(
   const ledger = opts.ledger ?? new DebateLedger(game.gameId);
   const errors = new Map<number, number>();
   const fallbacks: FallbackRecord[] = [];
+  const diagnostics: AttemptDiagnostic[] = [];
+  const models = new Map<number, string>(seats.map((s) => [s.seatId, s.model]));
   const baseCtx: Omit<StepContext, 'seatId'> = {
     game,
     maxRetries,
     events,
     errors,
     fallbacks,
+    diagnostics,
+    models,
   };
 
   while (!game.isOver()) {
@@ -331,6 +424,6 @@ export async function runGame(
     const u = s.agent.usage;
     usage[s.seatId] = { ...u, errors: u.errors + (errors.get(s.seatId) ?? 0) };
   }
-  const record = buildGameRecord(game, ledger, seats, usage, fallbacks);
-  return { game, record, usage, rounds: game.getRound(), ledger, fallbacks };
+  const record = buildGameRecord(game, ledger, seats, usage, fallbacks, opts.costNote, diagnostics);
+  return { game, record, usage, rounds: game.getRound(), ledger, fallbacks, attemptDiagnostics: record.attemptDiagnostics };
 }

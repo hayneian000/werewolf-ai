@@ -1,0 +1,14 @@
+{
+  "mode": "spike",
+  "passed": true,
+  "model": "deepseek/deepseek-v4.1-flash",
+  "calls": 2,
+  "inputTokens": 1294,
+  "outputTokens": 749,
+  "costUsd": 0.0005741863,
+  "isolationChecksPassed": true,
+  "durationMs": 5319,
+  "fuseLimitUsd": 0.5,
+  "spentUsd": 0.0005741863,
+  "at": "2026-12-07T04:24:10.070Z"
+}

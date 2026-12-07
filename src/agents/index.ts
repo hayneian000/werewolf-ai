@@ -20,11 +20,26 @@ export {
 } from './driver.js';
 export { MockProvider, defaultMockHandler, scriptedHandler, MOCK_USAGE, parseStateLine, type MockHandler } from './mock.js';
 export {
+  OpenRouterProvider,
+  OPENROUTER_BASE_URL,
+  OPENROUTER_MODELS,
+  DEFAULT_MAX_TOKENS,
+  type OpenRouterModelId,
+} from './openrouter.js';
+export {
   buildGameRecord,
   MOCK_COST_NOTE,
+  LIVE_COST_NOTE,
   type FullGameRecord,
   type FallbackRecord,
 } from './record.js';
+export {
+  buildAttemptDiagnostic,
+  truncateDiagnosticText,
+  MAX_DIAGNOSTIC_TEXT_CHARS,
+  type AttemptDiagnostic,
+  type AttemptOutcome,
+} from './types.js';
 export {
   TOOLS,
   TOOL_NAMES,

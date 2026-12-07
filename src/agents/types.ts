@@ -105,6 +105,10 @@ export interface CompleteResponse {
   toolCalls: ToolCall[];
   usage: TokenUsage;
   stopReason: string;
+  /** Cost in USD for this round-trip, when the provider reports it.
+   *  OpenRouter reports it in usage.cost; other providers leave it
+   *  undefined and the caller falls back to priced token counts or 0. */
+  costUsd?: number;
 }
 
 /** Common interface every provider adapter implements.
@@ -141,4 +145,100 @@ export interface ToolResultRecord {
   ok: boolean;
   /** Short human-readable summary, e.g. `ok: chose seat 3 to kill`. */
   summary: string;
+}
+
+/** Why one provider round-trip did not produce a valid expected tool call.
+ *  'success' is only used when a diagnostic is built for a call that did
+ *  work; diagnostics stored in a record are normally the failures. */
+export type AttemptOutcome =
+  | 'success'
+  | 'no_tool_call'
+  | 'wrong_tool'
+  | 'rejected'
+  | 'malformed_args'
+  | 'error';
+
+/** One diagnosed provider attempt. This is what was missing for game
+ *  w-20261206-001 seat 5: 4 vote attempts, 0 recorded errors, and no way
+ *  to tell a text-only reply from a malformed tool call from a reply
+ *  that hit the output cap. A diagnostic records, per attempt, the raw
+ *  text (truncated), the tool calls present (names and args, or none),
+ *  the finish reason, and the token usage, so the cause is in the record.
+ *  Text is truncated to 500 chars: enough to see a reasoning tail or a
+ *  bare claim, never a full transcript. No API key or prompt is stored. */
+export interface AttemptDiagnostic {
+  step: string;
+  round: number;
+  seatId: number;
+  attempt: number;
+  model: string;
+  outcome: AttemptOutcome;
+  textPreview: string;
+  toolCalls: Array<{ name: string; arguments: Record<string, unknown> }>;
+  finishReason: string;
+  inputTokens: number;
+  outputTokens: number;
+  costUsd?: number;
+  error?: string;
+}
+
+export const MAX_DIAGNOSTIC_TEXT_CHARS = 500;
+
+export function truncateDiagnosticText(text: string): string {
+  if (text.length <= MAX_DIAGNOSTIC_TEXT_CHARS) return text;
+  return `${text.slice(0, MAX_DIAGNOSTIC_TEXT_CHARS)}... [truncated]`;
+}
+
+/** Classify one act() round-trip against the tool the driver expected.
+ *  Pass dispatchCode when the expected tool was present but dispatch
+ *  rejected it ('bad_args' means malformed args, anything else is a
+ *  rejection by the engine). */
+export function buildAttemptDiagnostic(args: {
+  step: string;
+  round: number;
+  seatId: number;
+  attempt: number;
+  model: string;
+  expectedTool: string;
+  text: string;
+  toolCalls: ToolCall[];
+  finishReason: string;
+  inputTokens: number;
+  outputTokens: number;
+  costUsd?: number;
+  dispatchCode?: string;
+  dispatchError?: string;
+}): AttemptDiagnostic {
+  const { expectedTool, toolCalls } = args;
+  const expected = toolCalls.find((tc) => tc.name === expectedTool);
+  let outcome: AttemptOutcome;
+  let error: string | undefined;
+  if (expected) {
+    if (args.dispatchCode) {
+      outcome = args.dispatchCode === 'bad_args' ? 'malformed_args' : 'rejected';
+      error = `[${args.dispatchCode}] ${args.dispatchError ?? args.dispatchCode}`;
+    } else {
+      outcome = 'success';
+    }
+  } else if (toolCalls.length === 0) {
+    outcome = 'no_tool_call';
+  } else {
+    outcome = 'wrong_tool';
+    error = `expected ${expectedTool}, got ${toolCalls.map((tc) => tc.name || '(empty name)').join(', ')}`;
+  }
+  return {
+    step: args.step,
+    round: args.round,
+    seatId: args.seatId,
+    attempt: args.attempt,
+    model: args.model,
+    outcome,
+    textPreview: truncateDiagnosticText(args.text ?? ''),
+    toolCalls: toolCalls.map((tc) => ({ name: tc.name, arguments: tc.arguments })),
+    finishReason: args.finishReason ?? 'unknown',
+    inputTokens: args.inputTokens,
+    outputTokens: args.outputTokens,
+    ...(args.costUsd !== undefined ? { costUsd: args.costUsd } : {}),
+    ...(error ? { error } : {}),
+  };
 }

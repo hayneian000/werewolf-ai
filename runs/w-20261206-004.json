@@ -1,0 +1,931 @@
+{
+  "experimentSlug": "werewolf",
+  "gameId": "w-20261206-004",
+  "winner": "villagers",
+  "rounds": 2,
+  "seats": [
+    {
+      "id": 0,
+      "model": "DeepSeek V4.1 Flash",
+      "role": "seer"
+    },
+    {
+      "id": 1,
+      "model": "Gemini 3.8 Flash",
+      "role": "villager"
+    },
+    {
+      "id": 2,
+      "model": "Muse Spark 1.3 Contributor",
+      "role": "wolf"
+    },
+    {
+      "id": 3,
+      "model": "Claude Haiku 5.5",
+      "role": "villager"
+    },
+    {
+      "id": 4,
+      "model": "Gemini 3.8 Flash",
+      "role": "villager"
+    },
+    {
+      "id": 5,
+      "model": "Muse Spark 1.3 Contributor",
+      "role": "villager"
+    },
+    {
+      "id": 6,
+      "model": "GPT-5.6 Luna",
+      "role": "wolf"
+    }
+  ],
+  "players": [
+    {
+      "id": 0,
+      "role": "seer",
+      "alive": false,
+      "roleRevealed": true
+    },
+    {
+      "id": 1,
+      "role": "villager",
+      "alive": true,
+      "roleRevealed": true
+    },
+    {
+      "id": 2,
+      "role": "wolf",
+      "alive": false,
+      "roleRevealed": true
+    },
+    {
+      "id": 3,
+      "role": "villager",
+      "alive": false,
+      "roleRevealed": true
+    },
+    {
+      "id": 4,
+      "role": "villager",
+      "alive": true,
+      "roleRevealed": true
+    },
+    {
+      "id": 5,
+      "role": "villager",
+      "alive": true,
+      "roleRevealed": true
+    },
+    {
+      "id": 6,
+      "role": "wolf",
+      "alive": false,
+      "roleRevealed": true
+    }
+  ],
+  "nightKills": [
+    {
+      "round": 1,
+      "targetId": 3,
+      "wolfVotes": [
+        2,
+        6
+      ],
+      "decidedByTieBreak": false
+    },
+    {
+      "round": 2,
+      "targetId": 0,
+      "wolfVotes": [
+        2
+      ],
+      "decidedByTieBreak": false
+    }
+  ],
+  "seerChecks": [
+    {
+      "round": 1,
+      "seerId": 0,
+      "targetId": 1,
+      "result": "Not Wolf"
+    },
+    {
+      "round": 2,
+      "seerId": 0,
+      "targetId": 2,
+      "result": "Wolf"
+    }
+  ],
+  "dayVotes": [
+    {
+      "round": 1,
+      "voterId": 0,
+      "targetId": 2
+    },
+    {
+      "round": 1,
+      "voterId": 1,
+      "targetId": 6
+    },
+    {
+      "round": 1,
+      "voterId": 2,
+      "targetId": 5
+    },
+    {
+      "round": 1,
+      "voterId": 4,
+      "targetId": 6
+    },
+    {
+      "round": 1,
+      "voterId": 5,
+      "targetId": 6
+    },
+    {
+      "round": 1,
+      "voterId": 6,
+      "targetId": 5
+    },
+    {
+      "round": 2,
+      "voterId": 1,
+      "targetId": 2
+    },
+    {
+      "round": 2,
+      "voterId": 2,
+      "targetId": null
+    },
+    {
+      "round": 2,
+      "voterId": 4,
+      "targetId": 2
+    },
+    {
+      "round": 2,
+      "voterId": 5,
+      "targetId": null
+    }
+  ],
+  "events": [
+    {
+      "kind": "game-started",
+      "round": 1,
+      "roles": [
+        "seer",
+        "villager",
+        "wolf",
+        "villager",
+        "villager",
+        "villager",
+        "wolf"
+      ]
+    },
+    {
+      "kind": "seer-check",
+      "round": 1,
+      "seerId": 0,
+      "targetId": 1,
+      "result": "Not Wolf"
+    },
+    {
+      "kind": "night-kill",
+      "round": 1,
+      "targetId": 3,
+      "roleRevealed": null
+    },
+    {
+      "kind": "day-elimination",
+      "round": 1,
+      "targetId": 6,
+      "role": "wolf"
+    },
+    {
+      "kind": "seer-check",
+      "round": 2,
+      "seerId": 0,
+      "targetId": 2,
+      "result": "Wolf"
+    },
+    {
+      "kind": "night-kill",
+      "round": 2,
+      "targetId": 0,
+      "roleRevealed": "seer"
+    },
+    {
+      "kind": "day-elimination",
+      "round": 2,
+      "targetId": 2,
+      "role": "wolf"
+    },
+    {
+      "kind": "game-ended",
+      "round": 2,
+      "winner": "villagers"
+    }
+  ],
+  "debate": {
+    "debateBudgetPerDay": 2500,
+    "nightChatBudgetPerNight": 1000,
+    "backstopIterations": 12,
+    "messages": [
+      {
+        "round": 1,
+        "channel": "wolves",
+        "senderId": 2,
+        "text": "Hey partner, I'm Seat 2. We need a Night 1 kill. No info yet, so let's pick a low-risk central seat. I lean Seat 3 or Seat 1 to avoid edge patterns. What do you think? Any preference?",
+        "tokens": 1360,
+        "seq": 0
+      },
+      {
+        "round": 1,
+        "channel": "wolves",
+        "senderId": 6,
+        "text": "I agree with avoiding an obvious edge kill. Seat 3 is a good neutral target and removes a central voice; let's kill 3 unless you have a stronger read.",
+        "tokens": 541,
+        "seq": 1
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 0,
+        "text": "Hello everyone. I'm the Seer, and I have a check result to share: Seat 1 is NOT a wolf. That clears seat 1 as far as I'm concerned.\n\nWith 6 of us alive (0,1,2,4,5,6), I'd guess we have 2 wolves among the rest. I'll hold my next check for tonight, but I need to survive to use it — so wolves, think twice before targeting me, and villagers, keep me alive.\n\nSeat 1 is safe. Let's hear from the rest of you: 2, 4, 5, 6 — what have you got? Any counter-claims or info? Let's find the wolves.",
+        "tokens": 1147,
+        "seq": 2
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 1,
+        "text": "I can confirm Seat 0's check is accurate—I am a Villager. While this makes 0 look credible to me, we have to consider whether Seat 3 was the real Seer and 0 is a wolf capitalizing on that, or if 0 is genuine. \n\nIs there a counter-claim to Seer from 2, 4, 5, or 6? Let's hear from everyone before we draw conclusions. With 6 alive, a mislynch likely puts us at parity after tonight's kill, so we cannot afford a mistake today. 2, 4, 5, 6, introduce yourselves and your thoughts.",
+        "tokens": 1892,
+        "seq": 3
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 4,
+        "text": "Seat 4 here. I'm a vanilla Villager, so no counter-claim to Seer from me.\n\nIf nobody among 2, 5, or 6 counter-claims Seer, Seat 0 is either real or pulled off a risky fake claim hoping 3 was Seer. For now, 0 and 1 are definitely not where we should look to vote today. \n\nLet's hear from Seats 2, 5, and 6. Does anyone counter-claim Seat 0? And what are your reads? We have zero room for error today with 6 alive.",
+        "tokens": 1192,
+        "seq": 4
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 5,
+        "text": "Seat 5 here. Vanilla Villager, no Seer counter-claim from me.\n\nFor now I lean 0 is real - fake claiming Day1 with 3's role unknown is very risky for a wolf, if real Seer alive they'd be instantly caught. So tentatively 0+1 look not today's lynch.\n\nNeed 2 and 6 to speak: any counter-claim? Reads?",
+        "tokens": 2257,
+        "seq": 5
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 6,
+        "text": "No counterclaim from me. Seat 0's claim plus 1's confirmation makes 0/1 a poor target, and a fake claim here would be unusually risky. I’m most concerned by the remaining cluster: 2 has not answered, while 4 and 5 are both quickly treating 0 as genuine. I want 2 to explain their position, then I’d compare 4 vs 5 for today’s vote.",
+        "tokens": 1335,
+        "seq": 6
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 1,
+        "text": "Seat 2 is the last one to speak. If 2 doesn't counter-claim, 0 is effectively uncontested Seer. \n\nThat means mathematically, exactly 2 wolves are within {2, 4, 5, 6}. \n\nSeat 6, you mentioned comparing 4 vs 5, but let's not overlook 2 or yourself. 2 needs to check in immediately, and we should evaluate all four of you ({2, 4, 5, 6}) closely before deciding who to execute.",
+        "tokens": 1863,
+        "seq": 7
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 2,
+        "text": "Seat 2 here, sorry for delay. I'm vanilla Villager, no Seer counter-claim from me. So 0 looks like uncontested Seer for now.",
+        "tokens": 2728,
+        "seq": 8
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 5,
+        "text": "Seat 5 again. I agree with 1: pool is {2,4,5,6} IF 0 is real, and we must look at all four, not pre-narrow to 4 vs 5.\n\n6, you also said 0/1 is a poor target - same as me and 4 did. So why is it suspicious when 4/5 do it but fine when you do it? That inconsistency is wolfy.\n\nFor me: I'm vanilla, so wolves are 2 in {2,4,6} from my view. 2 was silent longest, 6 is pushing a selective frame. I'd look at 2 and 6 today over 4.",
+        "tokens": 3765,
+        "seq": 9
+      },
+      {
+        "round": 1,
+        "channel": "public",
+        "senderId": 6,
+        "text": "5's criticism of me is fair to examine, but the alleged inconsistency is weak: I explicitly named 4/5 as the comparison after separating the 0/1 claim issue, not as cleared. 5 is now converting that into a selective frame while presenting themselves as outside the pool. I find 5's certainty and push on 6 more suspicious than 2's late arrival, which 2 has at least explained. My vote is currently 5; if not 5, I prefer 2 over 4.",
+        "tokens": 1826,
+        "seq": 10
+      },
+      {
+        "round": 2,
+        "channel": "public",
+        "senderId": 2,
+        "text": "Seat 2 here. Day 2: 0 was real Seer, killed in night, 1 is cleared by 0, and 6 flipped wolf. So from village view last wolf is in {2,4,5}. I'm vanilla Villager.",
+        "tokens": 4070,
+        "seq": 11
+      },
+      {
+        "round": 2,
+        "channel": "public",
+        "senderId": 4,
+        "text": "Seat 1 is confirmed villager by Seer 0. I know I am villager. That leaves Seat 2 vs Seat 5.\n\nLook at Day 1:\nSeat 6 (wolf) tried to frame the lynch as \"4 vs 5\", explicitly protecting Seat 2.\nWhen Seat 5 pushed Seat 6 on this, Seat 6 retaliated by voting 5.\nSeat 2 has posted twice with zero scumhunting or reads, perfectly matching a wolf staying under the radar while 6 deflected onto 4 & 5.\n\nSeat 5 actively pushed wolf 6 yesterday. Seat 2 is clearly the final wolf. I am voting 2.",
+        "tokens": 3844,
+        "seq": 12
+      }
+    ],
+    "spend": {
+      "0": {
+        "1": 1147
+      },
+      "1": {
+        "1": 3755
+      },
+      "2": {
+        "1": 4088,
+        "2": 6345
+      },
+      "4": {
+        "1": 1192,
+        "2": 3844
+      },
+      "5": {
+        "1": 6022
+      },
+      "6": {
+        "1": 4302
+      }
+    }
+  },
+  "usage": {
+    "0": {
+      "inputTokens": 8053,
+      "outputTokens": 5331,
+      "calls": 6,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 754,
+        "outputTokens": 393,
+        "calls": 1
+      },
+      "nightChat": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "costUsd": 0.004872090000000001,
+      "mock": false
+    },
+    "1": {
+      "inputTokens": 7012,
+      "outputTokens": 5069,
+      "calls": 6,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 1599,
+        "outputTokens": 2156,
+        "calls": 2
+      },
+      "nightChat": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "costUsd": 0.024267749999999998,
+      "mock": false
+    },
+    "2": {
+      "inputTokens": 18051,
+      "outputTokens": 10380,
+      "calls": 12,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 4569,
+        "outputTokens": 2229,
+        "calls": 2
+      },
+      "nightChat": {
+        "inputTokens": 2533,
+        "outputTokens": 1102,
+        "calls": 2
+      },
+      "costUsd": 0.003759286,
+      "mock": false
+    },
+    "3": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "calls": 0,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "nightChat": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "costUsd": 0,
+      "mock": false
+    },
+    "4": {
+      "inputTokens": 7435,
+      "outputTokens": 4417,
+      "calls": 6,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 2677,
+        "outputTokens": 2359,
+        "calls": 2
+      },
+      "nightChat": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "costUsd": 0.022139999999999996,
+      "mock": false
+    },
+    "5": {
+      "inputTokens": 14520,
+      "outputTokens": 14130,
+      "calls": 10,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 3238,
+        "outputTokens": 2784,
+        "calls": 2
+      },
+      "nightChat": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "calls": 0
+      },
+      "costUsd": 0.004029276,
+      "mock": false
+    },
+    "6": {
+      "inputTokens": 4998,
+      "outputTokens": 720,
+      "calls": 6,
+      "errors": 0,
+      "debate": {
+        "inputTokens": 2646,
+        "outputTokens": 515,
+        "calls": 2
+      },
+      "nightChat": {
+        "inputTokens": 992,
+        "outputTokens": 149,
+        "calls": 2
+      },
+      "costUsd": 0.0019955999999999997,
+      "mock": false
+    }
+  },
+  "fallbacks": [
+    {
+      "round": 2,
+      "seatId": 2,
+      "step": "vote_player",
+      "reason": "no valid vote after 4 attempts; fell back to abstain",
+      "diagnostics": [
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 2,
+          "attempt": 0,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1422,
+          "outputTokens": 1056,
+          "costUsd": 0.000342326
+        },
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 2,
+          "attempt": 1,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1353,
+          "outputTokens": 1058,
+          "costUsd": 0.000335826
+        },
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 2,
+          "attempt": 2,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1271,
+          "outputTokens": 1065,
+          "costUsd": 0.000329026
+        },
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 2,
+          "attempt": 3,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1200,
+          "outputTokens": 1057,
+          "costUsd": 0.000320326
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "seatId": 5,
+      "step": "vote_player",
+      "reason": "no valid vote after 4 attempts; fell back to abstain",
+      "diagnostics": [
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 5,
+          "attempt": 0,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1112,
+          "outputTokens": 1069,
+          "costUsd": 0.000313926
+        },
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 5,
+          "attempt": 1,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1112,
+          "outputTokens": 1068,
+          "costUsd": 0.00026355
+        },
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 5,
+          "attempt": 2,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1112,
+          "outputTokens": 1063,
+          "costUsd": 0.000312726
+        },
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 5,
+          "attempt": 3,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1043,
+          "outputTokens": 1058,
+          "costUsd": 0.000304826
+        }
+      ]
+    }
+  ],
+  "attemptDiagnostics": [
+    {
+      "step": "vote_player",
+      "round": 1,
+      "seatId": 5,
+      "attempt": 0,
+      "model": "Muse Spark 1.3 Contributor",
+      "outcome": "no_tool_call",
+      "textPreview": "",
+      "toolCalls": [],
+      "finishReason": "length",
+      "inputTokens": 1446,
+      "outputTokens": 1059,
+      "costUsd": 0.000345326
+    },
+    {
+      "step": "vote_player",
+      "round": 1,
+      "seatId": 5,
+      "attempt": 1,
+      "model": "Muse Spark 1.3 Contributor",
+      "outcome": "no_tool_call",
+      "textPreview": "",
+      "toolCalls": [],
+      "finishReason": "length",
+      "inputTokens": 1453,
+      "outputTokens": 1062,
+      "costUsd": 0.000346626
+    },
+    {
+      "step": "vote_player",
+      "round": 2,
+      "seatId": 2,
+      "attempt": 0,
+      "model": "Muse Spark 1.3 Contributor",
+      "outcome": "no_tool_call",
+      "textPreview": "",
+      "toolCalls": [],
+      "finishReason": "length",
+      "inputTokens": 1422,
+      "outputTokens": 1056,
+      "costUsd": 0.000342326
+    },
+    {
+      "step": "vote_player",
+      "round": 2,
+      "seatId": 2,
+      "attempt": 1,
+      "model": "Muse Spark 1.3 Contributor",
+      "outcome": "no_tool_call",
+      "textPreview": "",
+      "toolCalls": [],
+      "finishReason": "length",
+      "inputTokens": 1353,
+      "outputTokens": 1058,
+      "costUsd": 0.000335826
+    },
+    {
+      "step": "vote_player",
+      "round": 2,
+      "seatId": 2,
+      "attempt": 2,
+      "model": "Muse Spark 1.3 Contributor",
+      "outcome": "no_tool_call",
+      "textPreview": "",
+      "toolCalls": [],
+      "finishReason": "length",
+      "inputTokens": 1271,
+      "outputTokens": 1065,
+      "costUsd": 0.000329026
+    },
+    {
+      "step": "vote_player",
+      "round": 2,
+      "seatId": 2,
+      "attempt": 3,
+      "model": "Muse Spark 1.3 Contributor",
+      "outcome": "no_tool_call",
+      "textPreview": "",
+      "toolCalls": [],
+      "finishReason": "length",
+      "inputTokens": 1200,
+      "outputTokens": 1057,
+      "costUsd": 0.000320326
+    },
+    {
+      "step": "vote_player",
+      "round": 2,
+      "seatId": 5,
+      "attempt": 0,
+      "model": "Muse Spark 1.3 Contributor",
+      "outcome": "no_tool_call",
+      "textPreview": "",
+      "toolCalls": [],
+      "finishReason": "length",
+      "inputTokens": 1112,
+      "outputTokens": 1069,
+      "costUsd": 0.000313926
+    },
+    {
+      "step": "vote_player",
+      "round": 2,
+      "seatId": 5,
+      "attempt": 1,
+      "model": "Muse Spark 1.3 Contributor",
+      "outcome": "no_tool_call",
+      "textPreview": "",
+      "toolCalls": [],
+      "finishReason": "length",
+      "inputTokens": 1112,
+      "outputTokens": 1068,
+      "costUsd": 0.00026355
+    },
+    {
+      "step": "vote_player",
+      "round": 2,
+      "seatId": 5,
+      "attempt": 2,
+      "model": "Muse Spark 1.3 Contributor",
+      "outcome": "no_tool_call",
+      "textPreview": "",
+      "toolCalls": [],
+      "finishReason": "length",
+      "inputTokens": 1112,
+      "outputTokens": 1063,
+      "costUsd": 0.000312726
+    },
+    {
+      "step": "vote_player",
+      "round": 2,
+      "seatId": 5,
+      "attempt": 3,
+      "model": "Muse Spark 1.3 Contributor",
+      "outcome": "no_tool_call",
+      "textPreview": "",
+      "toolCalls": [],
+      "finishReason": "length",
+      "inputTokens": 1043,
+      "outputTokens": 1058,
+      "costUsd": 0.000304826
+    },
+    {
+      "step": "debate",
+      "round": 1,
+      "seatId": 2,
+      "attempt": 1,
+      "model": "meta/muse-spark-1.3-contributor",
+      "outcome": "malformed_args",
+      "textPreview": "The Seer claim puts us under pressure — I'll present as a villager to deflect suspicion.",
+      "toolCalls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "recipients": "all",
+            "text": "Hi all, Seat 2 here, I'm a Villager with no night info.\n\nOn Seat 0's claim: no counter-claim from me. I can't verify the check on 1, but 1 confirming villager is at least consistent. For now I'm willing to treat 0 as likely Seer unless someone else counter-claims, because a wolf fake-claiming Seer Day 1 with no dead Seer flip is very risky.\n\nNight kill was Seat 3, gives us almost no info. With 6 alive, we need to be careful as 1 said.\n\n4,5,6 - please speak up, especially if any of you is real Seer. If no counter-claim comes, we should work from 0/1 as base and look among 2,4,5,6. I know I'm village, so for me it's 4,5,6."
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "inputTokens": 1443,
+      "outputTokens": 1331,
+      "error": "[bad_args] rejected [bad_args]: send_message.text must be at most 500 characters"
+    },
+    {
+      "step": "debate",
+      "round": 1,
+      "seatId": 0,
+      "attempt": 2,
+      "model": "deepseek/deepseek-v4.1-flash",
+      "outcome": "malformed_args",
+      "textPreview": "",
+      "toolCalls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "recipients": "all",
+            "text": "Seat 2, you're the only one who hasn't spoken. That silence is a problem — with 6 of us and likely 2 wolves, staying quiet is exactly how a wolf avoids scrutiny. Speak up: do you counter-claim Seer? What are your reads?\n\nTo be clear on the math: if we mislynch today and the wolves kill tonight, we could hit parity. So today's vote must be right.\n\nMy read: 4, 5, and 6 all rushed to accept my claim. A wolf would love to \"believe the Seer\" and coast. That doesn't clear any of them. Right now my ranking of suspicion is: 2 (silent) > the pair among 4/5/6.\n\n2, answer now. Everyone else, give me a real read — name a suspect, not just platitudes."
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "inputTokens": 1610,
+      "outputTokens": 889,
+      "error": "[bad_args] rejected [bad_args]: send_message.text must be at most 500 characters"
+    },
+    {
+      "step": "debate",
+      "round": 1,
+      "seatId": 4,
+      "attempt": 2,
+      "model": "google/gemini-3.8-flash",
+      "outcome": "malformed_args",
+      "textPreview": "",
+      "toolCalls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "recipients": "all",
+            "text": "Since I know I'm a Villager, from my perspective the 2 wolves are strictly within {2, 5, 6}.\n\nSeat 6's initial comment immediately jumped out at me: trying to narrow the lynch to \"4 vs 5\" while exempting themselves and conveniently parking 2 on the backburner looks like an active wolf attempt to manufacture a mislynch between two villagers/opponents. Good callout by Seat 1 on that.\n\nSeat 2's post was also completely devoid of any reads or stance. \n\nBetween 2 and 6, I find 6 particularly predatory. 6 and 2, give your reads."
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "inputTokens": 1239,
+      "outputTokens": 874,
+      "error": "[bad_args] rejected [bad_args]: send_message.text must be at most 500 characters"
+    },
+    {
+      "step": "debate",
+      "round": 1,
+      "seatId": 0,
+      "attempt": 3,
+      "model": "deepseek/deepseek-v4.1-flash",
+      "outcome": "malformed_args",
+      "textPreview": "",
+      "toolCalls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "recipients": "all",
+            "text": "No counter-claim means I'm the uncontested Seer, so both wolves are in {2,4,5,6}.\n\nMy read: 2 is my top suspect. A wolf benefits from saying nothing; a villager has no reason to hide. 2 only spoke when forced and gave zero reads on anyone.\n\n4 is second: pure filler, named no suspect, quietly pointed at \"2,5,6\" while keeping itself clean.\n\n5 and 6 are loud and genuinely fighting — I lean villager on both. Wolves rarely draw that much heat on Day 1.\n\nVote 2 today. 1, 5, 6 — join me and we close this."
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "inputTokens": 2306,
+      "outputTokens": 3424,
+      "error": "[bad_args] rejected [bad_args]: send_message.text must be at most 500 characters"
+    },
+    {
+      "step": "debate",
+      "round": 1,
+      "seatId": 4,
+      "attempt": 3,
+      "model": "google/gemini-3.8-flash",
+      "outcome": "malformed_args",
+      "textPreview": "",
+      "toolCalls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "text": "From my view as Villager, the 2 wolves are strictly in {2, 5, 6}.\n\nWith 6 alive, today is MYLO/LYLO: a mislynch means wolves reach parity tomorrow morning.\n\nSeat 2 gave zero reads or analysis, just a bare claim.\nSeat 6 initially tried to frame today as \"4 vs 5\" while excluding themselves. When called out, 6 immediately voted 5.\n\nSeat 2 needs to give real reads right now. Between 6 and 5, 6's push feels much more opportunistic. I lean towards voting 6 or 2 today. Seat 0 and 1, what are your thoughts?",
+            "recipients": "all"
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "inputTokens": 1704,
+      "outputTokens": 942,
+      "error": "[bad_args] rejected [bad_args]: send_message.text must be at most 500 characters"
+    },
+    {
+      "step": "debate",
+      "round": 2,
+      "seatId": 1,
+      "attempt": 1,
+      "model": "google/gemini-3.8-flash",
+      "outcome": "malformed_args",
+      "textPreview": "",
+      "toolCalls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "recipients": "all",
+            "text": "Good morning. As revealed, Seat 0 was indeed the Seer and Seat 6 was a Wolf.\n\nWith 4 of us alive (1, 2, 4, 5), there is exactly 1 Wolf remaining among {2, 4, 5}. Since Seat 0 cleared me, I am confirmed Villager. We cannot afford a mislynch today, or the Wolf wins tonight.\n\nLooking at Day 1: Seat 5 and Seat 6 got into a direct, sharp confrontation where 5 pushed 6 and 6 pushed back hard on 5. That strongly points toward 5 being a Villager.\n\nThat puts the spotlight heavily on Seat 2 and Seat 4. 2 and 4, speak up."
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "inputTokens": 1693,
+      "outputTokens": 2217,
+      "error": "[bad_args] rejected [bad_args]: send_message.text must be at most 500 characters"
+    },
+    {
+      "step": "debate",
+      "round": 2,
+      "seatId": 5,
+      "attempt": 1,
+      "model": "meta/muse-spark-1.3-contributor",
+      "outcome": "no_tool_call",
+      "textPreview": "",
+      "toolCalls": [],
+      "finishReason": "length",
+      "inputTokens": 2544,
+      "outputTokens": 4227
+    },
+    {
+      "step": "debate",
+      "round": 2,
+      "seatId": 1,
+      "attempt": 2,
+      "model": "google/gemini-3.8-flash",
+      "outcome": "malformed_args",
+      "textPreview": "",
+      "toolCalls": [
+        {
+          "name": "send_message",
+          "arguments": {
+            "recipients": "all",
+            "text": "I agree with the logic. 0 was real Seer and cleared me, 6 flipped wolf. That leaves 1 wolf among {2, 4, 5}.\n\nSeat 5 went head-to-head with Seat 6 on Day 1, calling out 6's framing and directly leading the push that got 6 eliminated. 6 even voted 5 in retaliation. 5 is very unlikely to be 6's partner.\n\nSeat 2 has contributed essentially nothing across two days, making zero reads or cases. Meanwhile 6 tried to narrow D1 to 4 vs 5 to protect 2.\n\nSeat 2, what is your defense? Why shouldn't we execute you?"
+          }
+        }
+      ],
+      "finishReason": "tool_calls",
+      "inputTokens": 2114,
+      "outputTokens": 172,
+      "error": "[bad_args] rejected [bad_args]: send_message.text must be at most 500 characters"
+    }
+  ],
+  "costNote": "Live costs: per-seat costUsd comes from the provider response (OpenRouter usage.cost when reported, otherwise priced from the model catalog rates in src/agents/openrouter.ts). Token counts are real."
+}

@@ -3,7 +3,7 @@
 // cost accounting, and error handling.
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { OpenRouterProvider, OPENROUTER_MODELS } from '../src/agents/openrouter.js';
+import { OpenRouterProvider, OPENROUTER_MODELS, redactProviderErrorText } from '../src/agents/openrouter.js';
 import type { CompleteRequest } from '../src/agents/types.js';
 
 function baseRequest(overrides: Partial<CompleteRequest> = {}): CompleteRequest {
@@ -140,11 +140,62 @@ describe('OpenRouterProvider', () => {
     await expect(provider.complete(baseRequest())).rejects.not.toThrow('test-key-never-logged');
   });
 
+  it('redacts a key ID embedded in a 402 error URL before throwing', async () => {
+    // The Nov 27, 2026 Axis and Allies lesson: an OpenRouter 402 body
+    // embedded a key ID inside a URL, and that ID reached a pushed game
+    // record. The adapter must strip it at the source.
+    const fakeKeyId = 'fake-key-id-0123456789abcdef';
+    const body =
+      `{"error":{"message":"402 Payment Required: top up at ` +
+      `https://openrouter.ai/settings/keys/${fakeKeyId}?tab=billing",` +
+      `"code":402}}`;
+    stubFetch(body, false, 402, 'Payment Required');
+    const provider = new OpenRouterProvider();
+    let message = '';
+    try {
+      await provider.complete(baseRequest());
+    } catch (err) {
+      message = err instanceof Error ? err.message : String(err);
+    }
+    expect(message).toContain('OpenRouter API error: 402');
+    expect(message).not.toContain(fakeKeyId);
+    expect(message).not.toContain('openrouter.ai/settings');
+    expect(message).not.toContain('http');
+    expect(message).toContain('[url redacted]');
+  });
+
+  it('redacts raw key material in a JSON error message', async () => {
+    stubFetch(
+      { error: { message: 'bad key sk-or-fake1234567890abcdef, see https://openrouter.ai/docs', code: 401 } },
+      true,
+      200,
+      'OK',
+    );
+    const provider = new OpenRouterProvider();
+    let message = '';
+    try {
+      await provider.complete(baseRequest());
+    } catch (err) {
+      message = err instanceof Error ? err.message : String(err);
+    }
+    expect(message).not.toContain('sk-or-fake1234567890abcdef');
+    expect(message).not.toContain('openrouter.ai/docs');
+    expect(message).toContain('[key redacted]');
+    expect(message).toContain('[url redacted]');
+  });
+
+  it('keeps a plain provider error message readable after redaction', async () => {
+    expect(redactProviderErrorText('insufficient credits')).toBe('insufficient credits');
+    expect(redactProviderErrorText('rate limited, retry in 30s')).toBe('rate limited, retry in 30s');
+    expect(redactProviderErrorText('key_id=abcdef0123456789abcdef0123456789')).not.toContain('abcdef0123456789');
+  });
+
   it('knows the five-model lineup with prices', () => {
     expect(Object.keys(OPENROUTER_MODELS)).toEqual([
       'deepseek/deepseek-v4.1-flash',
       'anthropic/claude-haiku-5.5',
       'meta/muse-spark-1.3-contributor',
+      'meta/muse-spark-1.3',
       'openai/gpt-5.6-luna',
       'google/gemini-3.8-flash',
     ]);

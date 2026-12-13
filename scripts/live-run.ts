@@ -1,8 +1,10 @@
 // Live runner for Werewolf Phase 3: spike first, then one real game.
-// Run ONLY through scripts/run-live.py, which obtains the OpenRouter
-// credential surrogate and passes it in the environment. Never run this
-// with a real key on the command line, and never log the key: this file
-// prints costs, tokens, and game events only, never credentials.
+// Run through scripts/run-live.py, which passes OPENROUTER_API_KEY in
+// the environment. Never run this with a real key on the command line,
+// and never log the key: this file prints costs, tokens, and game
+// events only, never credentials. Provider error text is redacted at
+// the source in src/agents/openrouter.ts before it is thrown or logged,
+// so no key ID can reach a saved record (see docs/public-release-notes.md).
 //
 // Modes:
 //   --mode spike   1-2 live calls on the cheapest model, plus offline
@@ -10,6 +12,9 @@
 //   --mode game    Exactly one full live game. Requires the spike to
 //                  have passed first (reads runs/spike-summary.json
 //                  for the spike cost, so spike + game stay under $2).
+//                  The game id and seat rotation are hardcoded below;
+//                  bump GAME_ID and GAME_ROLES / GAME_MODELS for the
+//                  next game before running.
 //
 // Cost fuse: spike + game together must stay under $2.00 total.
 
@@ -37,29 +42,32 @@ const RUNS_DIR = join(ROOT, 'runs');
 const SPIKE_FILE = join(RUNS_DIR, 'spike-summary.json');
 const SPIKE2_FILE = join(RUNS_DIR, 'spike-summary-2.json');
 const SPIKE3_FILE = join(RUNS_DIR, 'spike-summary-3.json');
-const GAME_ID = 'w-20261206-002';
+const GAME_ID = 'w-20261206-005';
 const TOTAL_FUSE_USD = 2.0;
 
 const DEEPSEEK = 'deepseek/deepseek-v4.1-flash';
 const HAIKU = 'anthropic/claude-haiku-5.5';
-const SPARK = 'meta/muse-spark-1.3-contributor';
+const SPARK = 'meta/muse-spark-1.3'; // standard tier; Contributor deprecated Dec 16, 2026
 const LUNA = 'openai/gpt-5.6-luna';
 const GEMINI = 'google/gemini-3.8-flash';
 
-/** Fixed roles for the live game. Wolves at seats 0 and 3, Seer at 2. */
-const GAME_ROLES: Role[] = ['wolf', 'villager', 'seer', 'wolf', 'villager', 'villager', 'villager'];
-/** Model per seat, game 002 rotation. Game 001 had DeepSeek/Spark as
- *  Wolves and Gemini as Seer; game 002 gives Wolf seats to Haiku and
- *  Gemini and the Seer seat to Spark. Haiku and DeepSeek repeat. */
-const GAME_MODELS = [HAIKU, LUNA, SPARK, GEMINI, DEEPSEEK, HAIKU, DEEPSEEK];
+/** Roles for game 005. Wolves move to seats 1 and 4, Seer to seat 6.
+ *  Game 004: Wolves Spark/Luna, Seer DeepSeek. Game 005 gives Wolf
+ *  seats to Gemini and Haiku and the Seer seat to Luna, completing
+ *  the even split: every model 2 Wolf, 1 Seer, 4 Villager over the
+ *  5-game batch. */
+const GAME_ROLES: Role[] = ['villager', 'wolf', 'villager', 'villager', 'wolf', 'villager', 'seer'];
+/** Model per seat, game 005 rotation. No model repeats the same
+ *  role in the same seat as game 004. */
+const GAME_MODELS = [SPARK, GEMINI, SPARK, DEEPSEEK, HAIKU, LUNA, LUNA];
 const GAME_MODEL_LABELS = [
+  'Muse Spark 1.3',
+  'Gemini 3.8 Flash',
+  'Muse Spark 1.3',
+  'DeepSeek V4.1 Flash',
   'Claude Haiku 5.5',
   'GPT-5.6 Luna',
-  'Muse Spark 1.3 Contributor',
-  'Gemini 3.8 Flash',
-  'DeepSeek V4.1 Flash',
-  'Claude Haiku 5.5',
-  'DeepSeek V4.1 Flash',
+  'GPT-5.6 Luna',
 ];
 
 function getApiKey(): string {
@@ -98,13 +106,21 @@ function log(obj: Record<string, unknown>): void {
   console.log(JSON.stringify(obj));
 }
 
+/** Seer seat, a Wolf seat for the Seer to check, and a Villager seat,
+ *  all derived from GAME_ROLES so the spike stays valid when roles
+ *  rotate. The spike agent plays the Villager seat; the isolation
+ *  check has the Seer check the Wolf seat. */
+const SEER_SEAT = GAME_ROLES.indexOf('seer');
+const CHECK_TARGET = GAME_ROLES.indexOf('wolf');
+const SPIKE_SEAT = GAME_ROLES.indexOf('villager');
+
 /** Offline isolation checks: no live calls. Returns the list of failures
  *  (empty means pass). */
 function isolationChecks(): string[] {
   const failures: string[] = [];
   const game = new WerewolfGame({ gameId: 'spike-iso', roles: GAME_ROLES });
-  // The Seer (seat 2) checks seat 0, a Wolf, through the engine.
-  const check = game.submitSeerCheck(2, 0);
+  // The Seer checks a Wolf through the engine.
+  const check = game.submitSeerCheck(SEER_SEAT, CHECK_TARGET);
   const wolfMsg: ChatMessage = {
     seq: 0,
     round: 1,
@@ -132,10 +148,10 @@ function isolationChecks(): string[] {
     if (role === 'wolf' && !prompt.includes('SECRET_WOLF_PLAN_XYZ')) {
       failures.push(`seat ${seatId} (wolf): prompt missing Wolf chat it should see`);
     }
-    if (role !== 'seer' && prompt.includes(`Seat 0 is ${check.result}`)) {
+    if (role !== 'seer' && prompt.includes(`Seat ${CHECK_TARGET} is ${check.result}`)) {
       failures.push(`seat ${seatId} (${role}): prompt leaks Seer check result`);
     }
-    if (role === 'seer' && !prompt.includes(`Seat 0 is ${check.result}`)) {
+    if (role === 'seer' && !prompt.includes(`Seat ${CHECK_TARGET} is ${check.result}`)) {
       failures.push(`seat ${seatId} (seer): prompt missing its own Seer check`);
     }
     const visible = visibleMessages(view, [wolfMsg, publicMsg]);
@@ -157,15 +173,15 @@ async function runSpike(outputFile: string = SPIKE_FILE): Promise<void> {
   const fuse = new FuseProvider(new OpenRouterProvider(), 0.5);
   const apiKey = getApiKey();
   const game = new WerewolfGame({ gameId: 'spike-live', roles: GAME_ROLES });
-  // Seat 1 is a Villager. Vote first (1 call), then debate (1 call).
+  // SPIKE_SEAT is a Villager. Vote first (1 call), then debate (1 call).
   const agent = new WerewolfAgent({
-    seatId: 1,
+    seatId: SPIKE_SEAT,
     provider: fuse,
     model: DEEPSEEK,
     getApiKey: () => apiKey,
     maxTokens: 4096,
   });
-  const view = game.seatView(1);
+  const view = game.seatView(SPIKE_SEAT);
   const vote = await agent.voteAct(view, []);
   const voteCall = vote.toolCalls.find((tc) => tc.name === 'vote_player');
   // Diagnose the vote attempt with the new instrumentation, live: this
@@ -173,7 +189,7 @@ async function runSpike(outputFile: string = SPIKE_FILE): Promise<void> {
   const voteDiagnostic = buildAttemptDiagnostic({
     step: 'vote_player',
     round: game.getRound(),
-    seatId: 1,
+    seatId: SPIKE_SEAT,
     attempt: 0,
     model: 'DeepSeek V4.1 Flash',
     expectedTool: 'vote_player',

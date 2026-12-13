@@ -1,0 +1,301 @@
+{
+  "mode": "game",
+  "gameId": "w-20261206-004",
+  "winner": "villagers",
+  "rounds": 2,
+  "durationMs": 319958,
+  "totalCostUsd": 0.06106400199999999,
+  "spikeCostUsd": 0.000466496,
+  "combinedCostUsd": 0.06153049799999999,
+  "totalCalls": 46,
+  "totalInputTokens": 60069,
+  "totalOutputTokens": 40047,
+  "perSeat": [
+    {
+      "seat": 0,
+      "model": "deepseek/deepseek-v4.1-flash",
+      "role": "seer",
+      "calls": 6,
+      "inputTokens": 8053,
+      "outputTokens": 5331,
+      "costUsd": 0.004872090000000001,
+      "errors": 0
+    },
+    {
+      "seat": 1,
+      "model": "google/gemini-3.8-flash",
+      "role": "villager",
+      "calls": 6,
+      "inputTokens": 7012,
+      "outputTokens": 5069,
+      "costUsd": 0.024267749999999998,
+      "errors": 0
+    },
+    {
+      "seat": 2,
+      "model": "meta/muse-spark-1.3-contributor",
+      "role": "wolf",
+      "calls": 12,
+      "inputTokens": 18051,
+      "outputTokens": 10380,
+      "costUsd": 0.003759286,
+      "errors": 0
+    },
+    {
+      "seat": 3,
+      "model": "anthropic/claude-haiku-5.5",
+      "role": "villager",
+      "calls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "costUsd": 0,
+      "errors": 0
+    },
+    {
+      "seat": 4,
+      "model": "google/gemini-3.8-flash",
+      "role": "villager",
+      "calls": 6,
+      "inputTokens": 7435,
+      "outputTokens": 4417,
+      "costUsd": 0.022139999999999996,
+      "errors": 0
+    },
+    {
+      "seat": 5,
+      "model": "meta/muse-spark-1.3-contributor",
+      "role": "villager",
+      "calls": 10,
+      "inputTokens": 14520,
+      "outputTokens": 14130,
+      "costUsd": 0.004029276,
+      "errors": 0
+    },
+    {
+      "seat": 6,
+      "model": "openai/gpt-5.6-luna",
+      "role": "wolf",
+      "calls": 6,
+      "inputTokens": 4998,
+      "outputTokens": 720,
+      "costUsd": 0.0019955999999999997,
+      "errors": 0
+    }
+  ],
+  "messages": 13,
+  "fallbacks": [
+    {
+      "round": 2,
+      "seatId": 2,
+      "step": "vote_player",
+      "reason": "no valid vote after 4 attempts; fell back to abstain",
+      "diagnostics": [
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 2,
+          "attempt": 0,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1422,
+          "outputTokens": 1056,
+          "costUsd": 0.000342326
+        },
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 2,
+          "attempt": 1,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1353,
+          "outputTokens": 1058,
+          "costUsd": 0.000335826
+        },
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 2,
+          "attempt": 2,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1271,
+          "outputTokens": 1065,
+          "costUsd": 0.000329026
+        },
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 2,
+          "attempt": 3,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1200,
+          "outputTokens": 1057,
+          "costUsd": 0.000320326
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "seatId": 5,
+      "step": "vote_player",
+      "reason": "no valid vote after 4 attempts; fell back to abstain",
+      "diagnostics": [
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 5,
+          "attempt": 0,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1112,
+          "outputTokens": 1069,
+          "costUsd": 0.000313926
+        },
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 5,
+          "attempt": 1,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1112,
+          "outputTokens": 1068,
+          "costUsd": 0.00026355
+        },
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 5,
+          "attempt": 2,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1112,
+          "outputTokens": 1063,
+          "costUsd": 0.000312726
+        },
+        {
+          "step": "vote_player",
+          "round": 2,
+          "seatId": 5,
+          "attempt": 3,
+          "model": "Muse Spark 1.3 Contributor",
+          "outcome": "no_tool_call",
+          "textPreview": "",
+          "toolCalls": [],
+          "finishReason": "length",
+          "inputTokens": 1043,
+          "outputTokens": 1058,
+          "costUsd": 0.000304826
+        }
+      ]
+    }
+  ],
+  "nightKills": [
+    {
+      "round": 1,
+      "targetId": 3,
+      "wolfVotes": [
+        2,
+        6
+      ],
+      "decidedByTieBreak": false
+    },
+    {
+      "round": 2,
+      "targetId": 0,
+      "wolfVotes": [
+        2
+      ],
+      "decidedByTieBreak": false
+    }
+  ],
+  "seerChecks": [
+    {
+      "round": 1,
+      "seerId": 0,
+      "targetId": 1,
+      "result": "Not Wolf"
+    },
+    {
+      "round": 2,
+      "seerId": 0,
+      "targetId": 2,
+      "result": "Wolf"
+    }
+  ],
+  "dayVotes": [
+    {
+      "round": 1,
+      "voterId": 0,
+      "targetId": 2
+    },
+    {
+      "round": 1,
+      "voterId": 1,
+      "targetId": 6
+    },
+    {
+      "round": 1,
+      "voterId": 2,
+      "targetId": 5
+    },
+    {
+      "round": 1,
+      "voterId": 4,
+      "targetId": 6
+    },
+    {
+      "round": 1,
+      "voterId": 5,
+      "targetId": 6
+    },
+    {
+      "round": 1,
+      "voterId": 6,
+      "targetId": 5
+    },
+    {
+      "round": 2,
+      "voterId": 1,
+      "targetId": 2
+    },
+    {
+      "round": 2,
+      "voterId": 2,
+      "targetId": null
+    },
+    {
+      "round": 2,
+      "voterId": 4,
+      "targetId": 2
+    },
+    {
+      "round": 2,
+      "voterId": 5,
+      "targetId": null
+    }
+  ]
+}

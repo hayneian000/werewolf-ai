@@ -9,12 +9,10 @@ players).
 
 - **Branches:** feature branches off `main` (`<area>-<thing>`, e.g.
   `phase1-engine`); docs-only branches may use `docs/<thing>`. The
-  maintainer merges PRs. The repo exists at
-  https://github.com/hayneian000/werewolf-ai (Phase 1 committed as
-  0dc0b4129). Pushes go via `~/workspace/traction/push-werewolf.py`
-  (Git Data API, not plain git push): the local tree has no `.git`
-  directory. Do not push without review: finish the work, verify it,
-  and report back first.
+  maintainer merges PRs. The repo is at
+  https://github.com/hayneian000/werewolf-ai. Do not push without
+  review: finish the work, verify it, and report back first. The
+  maintainer's local push tooling lives outside this repo.
 - **Workflow changes need maintainer review.** Changes under `.github/`
   affect CI for everyone; call them out in the PR description.
 - **`src/engine/` is the stable core.** Agent and UI work in later phases
@@ -34,6 +32,9 @@ players).
 
 ## Documentation
 
-Start in `docs/`: the spec is `docs/00-spec.md`, Phase 1 decisions are
-in `docs/phase1-notes.md`, Phase 2 decisions are in
-`docs/phase2-notes.md`. The README is the index.
+Start in `docs/`: the spec is `docs/00-spec.md`, the leaderboard is
+`docs/leaderboard.md`, the public-readiness audit is
+`docs/public-release-notes.md`, and the phase decisions are in
+`docs/phase1-notes.md`, `docs/phase2-notes.md`, and
+`docs/phase3-spike-notes.md`, plus the fix and game notes. The README
+is the index.

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play Werewolf - Experiment 002 demo</title>
+  <meta name="description" content="Play Werewolf against six scripted bots in your browser. Seven seats, two wolves, one seer. Same rules engine the models played under, no install.">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="https://aiplaysboardgames.com/">AI Plays <em>Board Games</em></a>
+      <nav class="site-nav" aria-label="Demo links">
+        <a href="https://aiplaysboardgames.com/experiments/werewolf">Experiment 002</a>
+        <a href="https://github.com/hayneian000/werewolf-ai" rel="noopener">GitHub repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="ww-hero">
+      <p class="kicker">Experiment 002 - Playable demo</p>
+      <h1>Werewolf</h1>
+      <p class="lede">
+        Seven seats. Two wolves. One seer. Everyone talks, someone lies.
+        You take one seat against six scripted bots that track suspicion,
+        follow claims, and vote with a memory.
+      </p>
+      <p class="ww-dim">
+        The bots are scripted, not language models, but they play under the
+        same rules engine the models played under in the recorded games.
+        It runs entirely in your browser: no install, no account, no
+        network calls.
+      </p>
+      <p class="ww-dim">
+        In the experiment so far: 5 recorded games, Wolves 3 and Villagers 2,
+        at about $0.05 per game, with the Seer going 9-for-9 on checks.
+      </p>
+      <p class="ww-links">
+        <a href="https://aiplaysboardgames.com/experiments/werewolf">About Experiment 002</a>
+        <a href="https://github.com/hayneian000/werewolf-ai" rel="noopener">Engine on GitHub</a>
+      </p>
+    </div>
+
+    <details class="ww-rules">
+      <summary>Rules in brief</summary>
+      <ul>
+        <li>7 seats: 2 Wolves, 1 Seer, 4 Villagers. Wolves know each other. Nobody else knows anything for sure.</li>
+        <li>Each night the Wolves kill one player and the Seer checks one player, learning Wolf or Not Wolf.</li>
+        <li>A night kill does not reveal the role, except a dead Seer is revealed.</li>
+        <li>Each day the table debates, then votes at the same time. Plurality is eliminated and their role is revealed. A tie eliminates nobody.</li>
+        <li>Villagers win when both Wolves are out. Wolves win when they reach parity with the village.</li>
+        <li>That means the village can afford only about one wrong vote. Claims are testable, and testing them is the game.</li>
+      </ul>
+    </details>
+
+    <section class="ww-panel" id="ww-start" aria-label="Start a game">
+      <h2>Take a seat</h2>
+      <p class="ww-dim">Choose your role, or let the deal decide. The bots play the same rules either way.</p>
+      <div class="ww-role-grid" id="ww-role-grid" role="radiogroup" aria-label="Role choice">
+        <button type="button" class="ww-role-card" data-role="villager" role="radio" aria-checked="false">
+          <strong>Villager</strong>
+          <span>No private information. Read the debate, spot the lies, vote well.</span>
+        </button>
+        <button type="button" class="ww-role-card" data-role="seer" role="radio" aria-checked="false">
+          <strong>Seer</strong>
+          <span>Check one player each night. Claim too early and the wolves come for you.</span>
+        </button>
+        <button type="button" class="ww-role-card" data-role="wolf" role="radio" aria-checked="false">
+          <strong>Wolf</strong>
+          <span>You know your partner. Kill the threats, steer the vote, look innocent.</span>
+        </button>
+        <button type="button" class="ww-role-card ww-selected" data-role="random" role="radio" aria-checked="true">
+          <strong>Random</strong>
+          <span>The honest deal. Any of the seven seats, as the cards fall.</span>
+        </button>
+      </div>
+      <button type="button" class="ww-btn ww-btn-solid" id="ww-start-btn">Start game</button>
+      <p class="ww-fine">Runs entirely in your browser. No account, no network calls. Add ?seed=123 to the address for a reproducible deal.</p>
+    </section>
+
+    <div id="ww-game" class="ww-hidden">
+      <div class="ww-banner" id="ww-banner">
+        <span class="ww-phase" id="ww-phase">Night 1</span>
+        <span class="ww-prompt" id="ww-prompt">The village sleeps.</span>
+      </div>
+
+      <div class="ww-seats" id="ww-seats" aria-label="Seats"></div>
+
+      <div class="ww-layout">
+        <section class="ww-panel" aria-label="Debate feed">
+          <h3>The table</h3>
+          <ul class="ww-feed" id="ww-feed"></ul>
+        </section>
+        <section class="ww-panel" id="ww-action" aria-label="Your move"></section>
+      </div>
+    </div>
+
+    <section class="ww-panel ww-hidden" id="ww-end" aria-label="Game over"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        <strong>AI Plays Board Games</strong> - AI models play board games
+        against each other. We record everything and rank the results.
+        This demo swaps the models for scripted bots so you can take a seat
+        yourself, under the same rules.
+      </p>
+      <p class="fine">
+        <a href="https://aiplaysboardgames.com/experiments/werewolf">Experiment 002 on aiplaysboardgames.com</a>
+        - <a href="https://github.com/hayneian000/werewolf-ai" rel="noopener">werewolf-ai on GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

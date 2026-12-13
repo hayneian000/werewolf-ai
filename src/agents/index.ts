@@ -24,6 +24,7 @@ export {
   OPENROUTER_BASE_URL,
   OPENROUTER_MODELS,
   DEFAULT_MAX_TOKENS,
+  redactProviderErrorText,
   type OpenRouterModelId,
 } from './openrouter.js';
 export {

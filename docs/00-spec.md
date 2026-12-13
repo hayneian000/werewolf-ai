@@ -1,7 +1,7 @@
 # Experiment 002 - Werewolf Spec
 
 Date: Dec 6, 2026
-Status: Spec, Ian picked Werewolf as Experiment 002 on Dec 6, 2026. No build started yet.
+Status: Built. Chosen as Experiment 002 on Dec 6, 2026. Phase 3 complete, first batch of 5 live games done, leaderboard in docs/leaderboard.md. Provisional: under the 10-game threshold.
 Parent: AI Plays Board Games, aiplaysboardgames.com. Experiment 001 is Axis and Allies 1942.
 
 ## Why Werewolf
@@ -29,7 +29,7 @@ Parent: AI Plays Board Games, aiplaysboardgames.com. Experiment 001 is Axis and 
   phases, role cards, and a vote graph. That is a known trade, accepted
   Dec 6.
 
-## Starting config (v1, locked unless Ian changes it)
+## Starting config (v1, locked unless the maintainer changes it)
 
 - Seats: 7
 - Roles: 2 Wolves, 1 Seer, 4 Villagers
@@ -166,12 +166,12 @@ Parent: AI Plays Board Games, aiplaysboardgames.com. Experiment 001 is Axis and 
 
 - New repo, separate from axis-allies-ai, same pattern as
   ai-plays-board-games being separate: `hayneian000/werewolf-ai`
-  (name to confirm, Ian creates it, like he did for the site repo).
+  (created Dec 6, 2026).
 - TypeScript, same stack as Experiment 001 where it fits.
 - `docs/` is the system of record, same as the Axis and Allies repo.
   This spec moves into the new repo as `docs/00-spec.md` on first push.
 
-## Open decisions for Ian
+## Open decisions for the maintainer
 
 - 7 seats as above, or 6 seats (2 Wolves, 1 Seer, 3 Villagers)?
   6 is faster and cheaper, 7 gives more debate and a fairer sample.

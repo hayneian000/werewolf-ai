@@ -1,0 +1,361 @@
+/* Werewolf demo styles. Adapted from aiplaysboardgames.com
+   (src/styles/global.css, trimmed to what this page uses, plus
+   src/styles/play-werewolf.css below). No webfonts: the font stacks name
+   the site fonts first and fall back to system fonts, so the demo makes
+   no network calls. */
+
+/* Dark Editorial. Approved Nov 14 2026. */
+:root {
+  --bg: #0c0d10;
+  --panel: #121316;
+  --panel-2: #17181c;
+  --ink: #ece9e2;
+  --ink-dim: #b8b4a9;
+  --ink-faint: #8a877e;
+  --line: #26282e;
+  --line-strong: #3a3d44;
+  --cyan: #22d3ee;
+  --cyan-dim: #178fa3;
+  --red: #e3120b;
+  --serif: "Source Serif 4", "Playfair Display", Georgia, "Times New Roman", serif;
+  --sans: Inter, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3, h4 {
+  font-family: var(--serif);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+}
+
+h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); }
+h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
+h3 { font-size: 1.35rem; }
+
+p { margin: 0 0 1rem; }
+p.lede { font-family: var(--serif); font-size: 1.2rem; line-height: 1.5; color: var(--ink-dim); }
+
+html, body { overflow-x: clip; }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+/* Wide tables scroll inside their wrapper instead of pushing the page wide. */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-wrap > table { min-width: 620px; }
+
+.kicker {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin: 0 0 0.75rem;
+}
+
+
+
+/* Header */
+.site-header {
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: rgba(12, 13, 16, 0.96);
+  z-index: 50;
+}
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 56px;
+}
+.wordmark {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wordmark:hover { text-decoration: none; }
+.wordmark em { font-style: normal; color: var(--cyan); }
+.site-nav { display: flex; gap: 1.1rem; margin-left: auto; flex-wrap: wrap; }
+.site-nav a {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  text-decoration: none;
+  padding: 0.4rem 0;
+}
+.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--cyan); text-decoration: none; }
+/* Footer */
+.site-footer { border-top: 1px solid var(--line); padding: 2.5rem 0 3rem; color: var(--ink-faint); font-size: 0.85rem; }
+.site-footer .fine { font-size: 0.75rem; line-height: 1.5; }
+
+/* Tables (end-of-game reveal) */
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  text-align: left;
+  padding: 0.6rem 0.6rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+td { padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tr:hover td { background: var(--panel); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 0.85rem; }
+td .model-name { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; }
+td .model-name a { color: var(--ink); }
+td .model-name a:hover { color: var(--cyan); }
+.rank-cell { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; width: 3rem; }
+.bar { display: inline-block; height: 6px; background: var(--cyan); opacity: 0.75; vertical-align: middle; }
+
+/* Playable Werewolf demo. All classes prefixed ww- to avoid collisions. */
+
+.ww-hero { padding: 3rem 0 1.5rem; }
+.ww-hero h1 { margin-bottom: 0.75rem; }
+.ww-links { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.04em; }
+.ww-links a { margin-right: 1.25rem; }
+
+.ww-panel {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 1.25rem 1.4rem;
+  margin-bottom: 1.25rem;
+}
+.ww-panel h2, .ww-panel h3 { margin-bottom: 0.5rem; }
+.ww-dim { color: var(--ink-dim); }
+.ww-fine { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); letter-spacing: 0.04em; }
+
+.ww-role-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 1.25rem;
+}
+.ww-role-card {
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  color: var(--ink);
+  padding: 1rem;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--sans);
+  min-height: 96px;
+}
+.ww-role-card strong { font-family: var(--serif); font-size: 1.2rem; display: block; margin-bottom: 0.3rem; }
+.ww-role-card span { color: var(--ink-dim); font-size: 0.85rem; line-height: 1.45; display: block; }
+.ww-role-card:hover { border-color: var(--cyan-dim); }
+.ww-role-card.ww-selected { border-color: var(--cyan); box-shadow: inset 0 0 0 1px var(--cyan); }
+.ww-role-card.ww-selected strong { color: var(--cyan); }
+
+.ww-banner {
+  border: 1px solid var(--cyan-dim);
+  background: #0e1a1e;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1.25rem;
+}
+.ww-banner.ww-night { border-color: #3d3a5c; background: #12101f; }
+.ww-banner .ww-phase {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  display: block;
+  margin-bottom: 0.2rem;
+}
+.ww-banner.ww-night .ww-phase { color: #a5a3e8; }
+.ww-banner .ww-prompt { font-family: var(--serif); font-size: 1.3rem; line-height: 1.3; }
+
+.ww-seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+.ww-seat {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: 0.8rem 0.9rem;
+  min-width: 0;
+}
+.ww-seat.ww-you { border-color: var(--cyan-dim); }
+.ww-seat.ww-dead { opacity: 0.45; }
+.ww-seat .ww-seat-name { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
+.ww-seat .ww-seat-meta { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); margin-top: 0.15rem; }
+.ww-chip {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-dim);
+  padding: 0.1rem 0.45rem;
+  margin: 0.35rem 0.3rem 0 0;
+}
+.ww-chip-wolf { border-color: var(--red); color: #ff6b64; }
+.ww-chip-seer { border-color: var(--cyan); color: var(--cyan); }
+.ww-chip-pressure { border-color: #8a6d1f; color: #e8c35a; }
+
+.ww-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.ww-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 560px;
+  overflow-y: auto;
+}
+.ww-feed li { border-bottom: 1px solid var(--line); padding: 0.7rem 0; }
+.ww-feed .ww-who { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); }
+.ww-feed .ww-who.ww-system { color: var(--ink-faint); }
+.ww-feed .ww-msg { font-family: var(--serif); font-size: 1.02rem; line-height: 1.5; margin-top: 0.2rem; overflow-wrap: anywhere; }
+.ww-feed li.ww-claim .ww-msg { color: #a5f3fc; }
+.ww-empty { color: var(--ink-faint); font-family: var(--serif); font-style: italic; }
+
+.ww-targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.6rem;
+  margin: 0.9rem 0;
+}
+.ww-target {
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  padding: 0.8rem 0.9rem;
+  min-height: 52px;
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ww-target:hover { border-color: var(--cyan); }
+.ww-target.ww-selected { border-color: var(--cyan); box-shadow: inset 0 0 0 1px var(--cyan); color: var(--cyan); }
+.ww-target small { display: block; color: var(--ink-faint); font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.15rem; }
+
+.ww-stance-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.9rem 0; }
+.ww-stance-btn {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-dim);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.7rem 0.95rem;
+  min-height: 48px;
+  cursor: pointer;
+}
+.ww-stance-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+.ww-stance-btn.ww-selected { border-color: var(--cyan); color: #061014; background: var(--cyan); }
+
+.ww-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  padding: 0.8rem;
+  min-height: 76px;
+  resize: vertical;
+  margin: 0.5rem 0 0.9rem;
+}
+.ww-textarea:focus { outline: 1px solid var(--cyan); border-color: var(--cyan); }
+
+.ww-btn {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.85rem 1.4rem;
+  min-height: 52px;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  background: transparent;
+  cursor: pointer;
+  margin: 0.25rem 0.5rem 0.25rem 0;
+}
+.ww-btn:hover { background: var(--cyan); color: #061014; }
+.ww-btn-solid { background: var(--cyan); color: #061014; }
+.ww-btn-solid:hover { background: #4de3f7; }
+.ww-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.ww-btn:disabled:hover { background: transparent; color: var(--cyan); }
+.ww-btn-solid:disabled:hover { background: var(--cyan); color: #061014; }
+
+.ww-result { font-family: var(--serif); font-size: 1.15rem; line-height: 1.5; }
+.ww-result strong { color: var(--cyan); }
+.ww-votes { list-style: none; margin: 0.75rem 0; padding: 0; font-size: 0.95rem; }
+.ww-votes li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+
+.ww-rules { border: 1px solid var(--line); background: var(--panel); padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+.ww-rules summary { cursor: pointer; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); min-height: 32px; }
+.ww-rules ul { color: var(--ink-dim); padding-left: 1.2rem; margin: 0.75rem 0 0.25rem; }
+.ww-rules li { margin-bottom: 0.4rem; }
+
+.ww-end-table { width: 100%; }
+.ww-hidden { display: none !important; }
+
+@media (max-width: 760px) {
+  .ww-layout { grid-template-columns: minmax(0, 1fr); }
+  .ww-role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ww-feed { max-height: 420px; }
+  .ww-hero { padding-top: 2rem; }
+}
+@media (max-width: 420px) {
+  .ww-role-grid { grid-template-columns: minmax(0, 1fr); }
+  .ww-seats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ww-targets { grid-template-columns: minmax(0, 1fr); }
+  .ww-panel { padding: 1rem; }
+  .ww-btn { width: 100%; margin-right: 0; text-align: center; }
+}
+
+@media (max-width: 640px) {
+  .site-header .wrap {
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+    min-height: 0;
+  }
+  .wordmark { font-size: 1rem; }
+  .site-nav { gap: 0.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

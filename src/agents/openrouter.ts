@@ -36,6 +36,7 @@ export const OPENROUTER_MODELS = {
   'deepseek/deepseek-v4.1-flash': { label: 'DeepSeek V4.1 Flash', inPerM: 0.05, outPerM: 0.2 },
   'anthropic/claude-haiku-5.5': { label: 'Claude Haiku 5.5', inPerM: 0.1, outPerM: 0.5 },
   'meta/muse-spark-1.3-contributor': { label: 'Muse Spark 1.3 Contributor', inPerM: 0.1, outPerM: 0.2 },
+  'meta/muse-spark-1.3': { label: 'Muse Spark 1.3', inPerM: 1.25, outPerM: 4.25 },
   'openai/gpt-5.6-luna': { label: 'GPT-5.6 Luna', inPerM: 0.2, outPerM: 1.2 },
   'google/gemini-3.8-flash': { label: 'Gemini 3.8 Flash', inPerM: 0.83, outPerM: 4.12 },
 } as const;
@@ -118,6 +119,31 @@ interface OpenRouterResponse {
   error?: { message?: string; code?: number | string };
 }
 
+/**
+ * Redact provider error text before it is thrown, logged, or saved.
+ *
+ * Lesson from the Axis and Allies league (Nov 27, 2026): an OpenRouter
+ * 402 error body embedded a key ID inside a URL in the game's
+ * statusReason, and that ID reached a pushed record before anyone
+ * noticed. Provider error bodies are untrusted text: they can carry
+ * URLs with key or account IDs in the path or query string, and raw
+ * key material. So strip every URL, every sk- / sk-or- / sk-ant-
+ * style token, and any long hex run that looks like an ID, and keep
+ * only the short human-readable remainder. The HTTP status and status
+ * text are kept: they are safe and are what a caller needs to act on.
+ * This runs at the source, in the adapter, so no caller can
+ * accidentally persist or print the raw error.
+ */
+export function redactProviderErrorText(text: string): string {
+  let out = text;
+  out = out.replace(/https?:\/\/\S+/g, '[url redacted]');
+  out = out.replace(/sk-(?:or|ant)-[A-Za-z0-9_-]+/g, '[key redacted]');
+  out = out.replace(/sk-[A-Za-z0-9_-]{8,}/g, '[key redacted]');
+  out = out.replace(/\b(key|api[_-]?key|token)[_-]?id\b\s*[:=]\s*\S+/gi, '$1_id [redacted]');
+  out = out.replace(/\b[0-9a-f]{32,}\b/gi, '[id redacted]');
+  return out.trim();
+}
+
 function pricedCost(model: string, inputTokens: number, outputTokens: number): number {
   const price = (OPENROUTER_MODELS as Record<string, { inPerM: number; outPerM: number } | undefined>)[model];
   if (!price) return 0;
@@ -154,13 +180,14 @@ export class OpenRouterProvider implements ProviderAdapter {
     });
 
     if (!res.ok) {
-      const snippet = (await res.text()).slice(0, 500);
+      const snippet = redactProviderErrorText((await res.text()).slice(0, 500));
       throw new Error(`OpenRouter API error: ${res.status} ${res.statusText} - ${snippet}`.trim());
     }
 
     const json = (await res.json()) as OpenRouterResponse;
     if (json.error) {
-      throw new Error(`OpenRouter API error: ${json.error.message ?? JSON.stringify(json.error)}`);
+      const message = redactProviderErrorText(json.error.message ?? JSON.stringify(json.error));
+      throw new Error(`OpenRouter API error: ${message}`);
     }
     const choice = json.choices?.[0];
     const message = choice?.message ?? {};

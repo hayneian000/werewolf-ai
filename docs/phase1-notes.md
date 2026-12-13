@@ -14,7 +14,7 @@ Date: Dec 6, 2026. Engine only. No agents, no site, no demo, no spend.
 ## Decisions and spec ambiguities
 
 The spec left these points open. Each decision below is what the
-engine does, so Phase 2 can rely on it or ask Ian to change it.
+engine does, so Phase 2 can rely on it or ask the maintainer to change it.
 
 1. **Seer cannot check itself.** The spec says the Seer checks one
    living player. A self-check tells the Seer nothing it does not
@@ -59,4 +59,4 @@ engine does, so Phase 2 can rely on it or ask Ian to change it.
   step is in scope, the debate window is Phase 2.
 - Agent driver, providers, token budgets, cost accounting.
 - Record aggregator, leaderboard, moments, site data, demo.
-- Any GitHub repo or push. Ian creates the repo later.
+- Any GitHub repo or push. The maintainer creates the repo later.

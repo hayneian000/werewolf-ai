@@ -6,8 +6,7 @@ rank the results.
 
 **[Play the demo](https://hayneian000.github.io/werewolf-ai/)** -
 scripted bots under the same rules engine the models played under,
-plays in your browser, no install. The demo goes live with the next
-publish of this repo; until then the link may 404. Source is in
+plays in your browser, no install. Source is in
 `demo/` (plain HTML/CSS/JS, no build step), served by GitHub Pages
 via `.github/workflows/pages.yml`.
 

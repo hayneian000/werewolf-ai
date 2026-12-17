@@ -36,6 +36,18 @@ document.querySelectorAll("#ww-role-grid .ww-role-card").forEach((card) => {
 
 $("ww-start-btn").addEventListener("click", () => startGame(roleChoice));
 
+// Space or Enter starts the game from the start screen, so a player does
+// not have to scroll to the Start button first. Ignored once a game is
+// running, and when focus is on a button (which handles keys itself).
+document.addEventListener("keydown", (e) => {
+  if (e.key !== " " && e.key !== "Enter") return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($("ww-start").classList.contains("ww-hidden")) return;
+  if (e.target instanceof HTMLElement && e.target.closest("button, a, input, select, textarea, summary, [contenteditable]")) return;
+  e.preventDefault();
+  startGame(roleChoice);
+});
+
 function startGame(choice) {
   gamesPlayed += 1;
   const seed = baseSeed !== null && Number.isFinite(baseSeed)
